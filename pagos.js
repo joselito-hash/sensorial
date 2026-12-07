@@ -10,7 +10,7 @@
 (() => {
   "use strict";
 
-  const WHATSAPP = "525650569410"; // +52 56 5056 9410, el mismo número que CONFIG.whatsapp en app.js
+  const WHATSAPP = "527445424972"; // +52 744 542 4972, el mismo número que CONFIG.whatsapp en app.js
   /* Datos para transferir, en la hoja "Datos de pago" (junto a las tablas). numero: la CLABE
      o la tarjeta, sin espacios (se muestra agrupada y se copia completa). */
   const DATOS_PAGO = { titular: "José Isaías", banco: "BBVA", etiqueta: "CLABE", numero: "012180015270556274" };
