@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Estuches de regalo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;600;800&display=block" rel="stylesheet">
+<style>
+  /* Publicación 1080×1350 (4:5), un estuche por imagen. Elige el estuche con ?p=<id> (ver ESTUCHES abajo).
+     Misma línea que "mercado a la baja": fondo oscuro, Urbanist, un solo acento rojo, sin brillos ni podios. */
+  :root {
+    --papel: #120e10;
+    --piso: #1d171a;
+    --tinta: #f4eef1;
+    --tinta-2: #b9adb3;
+    --rojo: #e0303f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--papel); }
+
+  .anuncio {
+    position: relative;
+    width: 1080px;
+    height: 1350px;
+    overflow: hidden;
+    /* Pared oscura y un piso apenas más claro donde se para el estuche */
+    background: linear-gradient(180deg, var(--papel) 0, var(--papel) 880px, var(--piso) 940px, var(--papel) 1160px);
+    color: var(--tinta);
+    font-family: "Urbanist", sans-serif;
+  }
+
+  .logo { position: absolute; top: 60px; left: 72px; height: 92px; }
+
+  .cabeza { position: absolute; top: 200px; left: 72px; right: 72px; }
+  .marca { font-weight: 600; font-size: 24px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--tinta-2); }
+  .nombre {
+    margin-top: 12px;
+    font-weight: 800; font-size: 84px; line-height: 1; letter-spacing: -0.035em;
+    white-space: nowrap;
+  }
+  .nota { margin-top: 16px; font-weight: 300; font-size: 34px; line-height: 1.2; color: var(--tinta-2); }
+
+  /* El estuche de pie sobre el piso (línea en y=940), con su reflejo */
+  .estuche {
+    position: absolute; left: 90px; right: 90px; top: 430px; height: 510px;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .estuche img {
+    position: relative;
+    max-width: calc(var(--escala, 1) * 100%);
+    max-height: calc(var(--escala, 1) * 100%);
+    width: auto; height: auto; object-fit: contain;
+  }
+  .estuche img.reflejo {
+    position: absolute; top: 100%; left: 50%;
+    transform: translateX(-50%) scaleY(-1);
+    opacity: 0.11;
+    -webkit-mask-image: linear-gradient(0deg, #000 0%, transparent 26%);
+            mask-image: linear-gradient(0deg, #000 0%, transparent 26%);
+  }
+  .estuche::after {
+    content: ""; position: absolute; left: 50%; bottom: -8px;
+    width: 86%; height: 24px; transform: translateX(-50%);
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.55);
+    filter: blur(14px);
+  }
+
+  .pie {
+    position: absolute; left: 72px; right: 72px; bottom: 64px;
+    display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 40px;
+  }
+  .piezas h2 { font-weight: 600; font-size: 28px; letter-spacing: 0.01em; }
+  .piezas ul { list-style: none; margin-top: 14px; }
+  .piezas li { font-weight: 300; font-size: 30px; line-height: 1.45; color: var(--tinta-2); }
+
+  .precio { text-align: right; font-variant-numeric: tabular-nums; }
+  .antes { font-weight: 400; font-size: 30px; color: var(--tinta-2); }
+  .antes s { text-decoration-thickness: 2px; }
+  .ahora { margin-top: 6px; font-weight: 800; font-size: 132px; line-height: 0.9; letter-spacing: -0.045em; }
+  .ahora small { font-size: 32px; font-weight: 600; letter-spacing: 0.02em; margin-left: 10px; color: var(--tinta-2); }
+  .ahorro { margin-top: 16px; font-weight: 700; font-size: 32px; color: var(--rojo); }
+</style>
+</head>
+<body>
+<div class="anuncio">
+  <img class="logo" src="sensorial-logo.svg" alt="Sensorial Boutique">
+
+  <header class="cabeza">
+    <p class="marca" id="marca"></p>
+    <h1 class="nombre" id="nombre"></h1>
+    <p class="nota" id="nota"></p>
+  </header>
+
+  <div class="estuche">
+    <img id="foto" src="" alt="">
+    <img class="reflejo" id="reflejo" src="" alt="">
+  </div>
+
+  <footer class="pie">
+    <section class="piezas">
+      <h2 id="titulo-piezas"></h2>
+      <ul id="lista"></ul>
+    </section>
+    <section class="precio">
+      <p class="antes">Antes <s id="antes"></s></p>
+      <p class="ahora"><span id="ahora"></span><small>MXN</small></p>
+      <p class="ahorro" id="ahorro"></p>
+    </section>
+  </footer>
+</div>
+
+<script>
+  const ESTUCHES = {
+    "givenchy-linterdit":        { marca: "Givenchy",           nombre: "L'Interdit",           nota: "Floral, elegante y atrevido.",           piezas: ["Eau de parfum 80 ml", "Lápiz labial"],                                   antes: 3650, ahora: 2875 },
+    "jpg-divine":                { marca: "Jean Paul Gaultier", nombre: "Gaultier Divine",      nota: "Floral, luminoso y sofisticado.",        piezas: ["Eau de parfum 100 ml", "Loción corporal 75 ml", "Miniatura 10 ml"],     antes: 3990, ahora: 3100 },
+    "rabanne-olympea":           { marca: "Rabanne",            nombre: "Olympéa",              nota: "Avainillado, sensual y elegante.",       piezas: ["Eau de parfum 80 ml", "Loción corporal 100 ml"],                         antes: 3350, ahora: 2650 },
+    "rabanne-lady-million":      { marca: "Rabanne",            nombre: "Lady Million",         nota: "Dulce, floral y glamuroso.",             piezas: ["Eau de parfum 80 ml", "Loción corporal 100 ml"],                         antes: 3350, ahora: 2650 },
+    "rabanne-million-gold":      { marca: "Rabanne",            nombre: "Million Gold For Her", nota: "Dulce, floral y luminoso.",              piezas: ["Eau de parfum 90 ml", "Loción corporal 100 ml", "Miniatura 10 ml"],     antes: 3650, ahora: 2895 },
+    "ch-bad-boy-cobalt":         { marca: "Carolina Herrera",   nombre: "Bad Boy Cobalt",       nota: "Fresco, amaderado y moderno.",           piezas: ["Eau de parfum 100 ml", "Gel de baño 100 ml", "Miniatura 10 ml"],        antes: 3250, ahora: 2589 },
+    "jpg-scandal-pour-homme":    { marca: "Jean Paul Gaultier", nombre: "Scandal Pour Homme",   nota: "Amaderado, dulce y atrevido.",           piezas: ["Eau de toilette 100 ml", "Gel de baño 75 ml", "Miniatura 10 ml"],       antes: 3300, ahora: 2625 },
+    "jpg-scandal":               { marca: "Jean Paul Gaultier", nombre: "Scandal",              nota: "Dulce, intenso y sensual.",              piezas: ["Eau de parfum 80 ml", "Loción corporal 75 ml", "Miniatura 10 ml"],      antes: 3550, ahora: 2837 },
+    "ch-very-good-girl":         { marca: "Carolina Herrera",   nombre: "Very Good Girl",       nota: "Dulce, frutal y floral.",                piezas: ["Eau de parfum 80 ml", "Loción corporal 100 ml", "Miniatura 10 ml"],     antes: 3950, ahora: 3150 },
+    "jpg-le-male-elixir":        { marca: "Jean Paul Gaultier", nombre: "Le Male Elixir",       nota: "Amaderado, dulce, cálido y sensual.",    piezas: ["Parfum 125 ml", "Gel de baño 75 ml"],                                    antes: 3750, ahora: 2975 },
+    "givenchy-gentleman-boisee": { marca: "Givenchy",           nombre: "Gentleman Boisée",     nota: "Amaderado, cálido y elegante.",          piezas: ["Eau de parfum 100 ml", "Gel de baño 75 ml", "Miniatura 12 ml"],         antes: 3250, ahora: 2575 },
+    "rabanne-fame":              { marca: "Rabanne",            nombre: "Fame",                 nota: "Femenino, moderno y luminoso.",          piezas: ["Eau de parfum 80 ml", "Miniatura 10 ml", "Labial"],                      antes: 3600, ahora: 2840 },
+    "coach-green":               { marca: "Coach",              nombre: "Coach Green",          nota: "Fresco, limpio y ligeramente frutal.",   piezas: ["Eau de toilette 100 ml", "Gel de baño 100 ml", "Miniatura 15 ml"],      antes: 2800, ahora: 1975, escala: 0.94 },
+  };
+
+  const id = new URLSearchParams(location.search).get("p");
+  const e = ESTUCHES[id] || ESTUCHES["givenchy-linterdit"];
+  const clave = ESTUCHES[id] ? id : "givenchy-linterdit";
+  const pesos = n => "$" + n.toLocaleString("en-US");
+  const piezasEnLetra = ["", "una", "dos", "tres", "cuatro"];
+
+  for (const el of ["foto", "reflejo"]) {
+    const img = document.getElementById(el);
+    img.src = `img/${clave}.png`;
+    img.style.setProperty("--escala", e.escala || 1);
+  }
+  document.getElementById("foto").alt = `Estuche ${e.marca} ${e.nombre}`;
+  document.getElementById("marca").textContent = e.marca;
+  document.getElementById("nombre").textContent = e.nombre;
+  document.getElementById("nota").textContent = e.nota;
+  document.getElementById("titulo-piezas").textContent = `Estuche de ${e.piezas.length} piezas`;
+  document.getElementById("lista").innerHTML = e.piezas.map(p => `<li>${p}</li>`).join("");
+  document.getElementById("antes").textContent = pesos(e.antes);
+  document.getElementById("ahora").textContent = pesos(e.ahora);
+  document.getElementById("ahorro").textContent = `Ahorras ${pesos(e.antes - e.ahora)}`;
+</script>
+</body>
+</html>
