@@ -2,205 +2,76 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Calendario de adviento</title>
+<title>Llega antes de Navidad</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Urbanist:wght@300;400;600;800&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Urbanist:wght@500;600;700&display=block" rel="stylesheet">
 <style>
-  /* Historia 1080×1920 como calendario de adviento impreso: tablero rojo, puertas troqueladas con
-     números revueltos y la del día abierta. Adentro, foto real de pino con luces (Unsplash,
-     photo-1513297887119-d46091b24bfa) y el frasco. Urbanist para el texto, Cormorant para números y nombre. */
+  /* Historia 1080×1920 con lenguaje de cartel navideño clásico: rojo plano, titular condensado en blanco,
+     la firma de Sensorial gigante y recortada de fondo, el frasco inclinado como en brindis. */
   :root {
-    --tablero: #9b1c27;
-    --puerta: #a92330;
-    --crema: #f6ece4;
-    --crema-2: rgb(246 236 228 / 0.72);
-    --troquel: rgb(246 236 228 / 0.55);
-    --verde: #0f1c16;
+    --rojo: #d7141f;
+    --blanco: #fbf6f2;
+    --blanco-2: rgb(251 246 242 / 0.78);
+    --sombra: rgb(90 0 6 / 0.45);
   }
-
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { background: var(--tablero); }
+  html, body { background: var(--rojo); }
 
   .anuncio {
-    position: relative;
-    width: 1080px;
-    height: 1920px;
-    overflow: hidden;
-    background: var(--tablero);
-    color: var(--crema);
-    font-family: "Urbanist", sans-serif;
-  }
-  /* Grano de cartón impreso */
-  .anuncio::before {
-    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5;
-    opacity: 0.18; mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
+    position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    background: var(--rojo); color: var(--blanco);
+    font-family: "Oswald", sans-serif;
   }
 
-  .logo { position: absolute; top: 64px; left: 50%; height: 150px; transform: translateX(-50%); }
+  /* La firma gigante, como trazo de fondo */
+  .firma {
+    position: absolute; width: 1640px; left: -40px; top: 820px;
+    transform: rotate(-13deg); transform-origin: left center;
+  }
 
   .titular {
-    position: absolute; top: 262px; left: 56px; right: 56px;
-    text-align: center;
-    font-weight: 800; font-size: 104px; line-height: 0.95; letter-spacing: -0.04em;
+    position: absolute; left: 60px; top: 110px;
+    font-weight: 700; font-size: 178px; line-height: 0.92; letter-spacing: -0.02em;
   }
 
-  /* El tablero de puertas */
-  .calendario {
-    position: absolute; top: 520px; left: 56px; right: 56px; height: 900px;
-    display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(5, 1fr); gap: 14px;
-  }
-  .puerta {
-    position: relative;
-    background: var(--puerta);
-    border: 2px dashed var(--troquel);
-    border-radius: 6px;
-  }
-  .puerta span {
-    position: absolute;
-    font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600;
-    font-size: 78px; line-height: 1; color: var(--crema);
-  }
-  .n-a { top: 16px; left: 22px; }
-  .n-b { bottom: 18px; right: 24px; }
-  .n-d { bottom: 18px; left: 22px; }
-  .n-e { top: 16px; right: 24px; }
-  .n-c { top: 50%; left: 50%; transform: translate(-50%, -54%); font-size: 96px !important; }
-
-  /* La puerta del día, abierta */
-  .ventana {
-    position: relative;
-    grid-column: 2 / 4; grid-row: 1 / 5;
-    border-radius: 6px;
-    z-index: 1;
-    perspective: 3000px;
-  }
-  .hueco {
-    position: absolute; inset: 0; overflow: hidden; border-radius: 6px;
-    background: var(--verde);
-  }
-  .hueco .pino {
-    position: absolute; inset: 0;
-    background: url("pino.jpg") 30% center / cover no-repeat;
-    filter: brightness(0.8);
-  }
-  .hueco .piso {
-    position: absolute; inset: 0;
-    background: linear-gradient(180deg, transparent 0, transparent 70%, rgb(15 28 22 / 0.85) 86%, var(--verde) 100%);
-  }
-  /* Sombra interior: el hueco está detrás del cartón */
-  .hueco::after {
-    content: ""; position: absolute; inset: 0; border-radius: 6px;
-    box-shadow: inset 0 26px 34px -10px rgb(0 0 0 / 0.7), inset 18px 0 30px -14px rgb(0 0 0 / 0.55), inset -18px 0 30px -14px rgb(0 0 0 / 0.55);
-  }
   .frasco {
-    position: absolute; left: 50%; bottom: 60px; height: 580px;
-    transform: translateX(-50%);
-  }
-  .frasco img { display: block; height: 100%; width: auto; }
-  .frasco img.reflejo {
-    position: absolute; top: 100%; left: 0;
-    transform: scaleY(-1); opacity: 0.16;
-    -webkit-mask-image: linear-gradient(0deg, #000 0%, transparent 12%);
-            mask-image: linear-gradient(0deg, #000 0%, transparent 12%);
-  }
-  .frasco::after {
-    content: ""; position: absolute; left: 50%; bottom: -10px;
-    width: 84%; height: 24px; transform: translateX(-50%);
-    border-radius: 50%; background: rgb(0 0 0 / 0.7); filter: blur(14px);
+    position: absolute; right: 70px; top: 500px; height: 760px;
+    transform: rotate(-15deg);
+    filter: drop-shadow(-30px 40px 36px var(--sombra));
   }
 
-  /* Las dos hojas, abiertas hacia afuera sobre las puertas vecinas: se ve su reverso */
-  .hoja {
-    position: absolute; top: 0; bottom: 0; width: 50%;
-    background: #8a1822;
-    border: 2px dashed var(--troquel);
-    border-radius: 6px;
-    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
-  }
-  .hoja.izq { left: 0; transform-origin: left center; transform: rotateY(-114deg); }
-  .hoja.der { right: 0; transform-origin: right center; transform: rotateY(114deg); }
-  /* El reverso se ve en espejo: se endereza el contenido */
-  .hoja span {
-    position: absolute; top: 22px; right: 28px; transform: scaleX(-1);
-    font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600;
-    font-size: 120px; line-height: 1; color: var(--crema);
-  }
-  /* Sombra que las hojas dejan sobre el tablero */
-  .ventana::before, .ventana::after {
-    content: ""; position: absolute; top: 3%; bottom: 3%; width: 34%;
-    background: rgb(40 4 8 / 0.55); filter: blur(22px); z-index: -1;
-  }
-  .ventana::before { right: 100%; margin-right: -6%; }
-  .ventana::after { left: 100%; margin-left: -6%; }
+  .oferta { position: absolute; left: 60px; top: 1300px; }
+  .antes { font-family: "Urbanist", sans-serif; font-weight: 600; font-size: 40px; color: var(--blanco-2); }
+  .antes s { text-decoration-thickness: 3px; }
+  .ahora { font-weight: 700; font-size: 220px; line-height: 0.95; letter-spacing: -0.02em; margin-left: -6px; }
+  .pagos { margin-top: 14px; font-weight: 600; font-size: 58px; line-height: 1; }
 
-  /* Pie: producto a la izquierda, precio a la derecha */
-  .pie {
-    position: absolute; left: 56px; right: 56px; top: 1452px;
-    display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 32px;
+  .letra {
+    position: absolute; left: 60px; right: 340px; top: 1690px;
+    font-family: "Urbanist", sans-serif; font-weight: 600; font-size: 27px; line-height: 1.3;
+    color: var(--blanco-2);
   }
-  .marca { font-weight: 600; font-size: 24px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--crema-2); }
-  .nombre {
-    margin-top: 8px; padding-bottom: 4px;
-    font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500;
-    font-size: 58px; line-height: 1.02;
-  }
-  .detalle { margin-top: 8px; font-weight: 400; font-size: 27px; color: var(--crema-2); }
-
-  .precio { text-align: right; font-variant-numeric: tabular-nums; }
-  .antes { font-weight: 400; font-size: 32px; color: var(--crema-2); }
-  .antes s { text-decoration-thickness: 2px; }
-  .ahora { margin-top: 4px; font-weight: 800; font-size: 124px; line-height: 0.9; letter-spacing: -0.045em; }
-  .pagos { margin-top: 16px; font-weight: 600; font-size: 30px; }
+  .letra b { font-weight: 700; color: var(--blanco); }
+  .logo { position: absolute; right: 60px; top: 1660px; height: 120px; }
 </style>
 </head>
 <body>
 <div class="anuncio">
+  <img class="firma" src="sensorial-wordmark.svg" alt="">
+
+  <h1 class="titular">Llega antes<br>de Navidad</h1>
+
+  <img class="frasco" src="valentino-coral-fantasy-uomo.png" alt="Valentino Uomo Born in Roma Coral Fantasy">
+
+  <section class="oferta">
+    <p class="antes">Antes <s>$3,450</s></p>
+    <p class="ahora">$2,460</p>
+    <p class="pagos">Hasta 5 pagos quincenales</p>
+  </section>
+
+  <p class="letra"><b>Valentino Uomo Born in Roma Coral Fantasy</b><br>Eau de toilette 100 ml.</p>
   <img class="logo" src="sensorial-logo.svg" alt="Sensorial Boutique">
-
-  <h1 class="titular">Llega antes<br>de Navidad.</h1>
-
-  <div class="calendario">
-    <div class="puerta"><span class="n-a">7</span></div>
-    <div class="ventana">
-      <div class="hueco">
-        <div class="pino"></div>
-        <div class="piso"></div>
-        <div class="frasco">
-          <img src="valentino-coral-fantasy-uomo.png" alt="Valentino Uomo Born in Roma Coral Fantasy">
-          <img class="reflejo" src="valentino-coral-fantasy-uomo.png" alt="">
-        </div>
-      </div>
-      <div class="hoja izq"><span>15</span></div>
-      <div class="hoja der"></div>
-    </div>
-
-    <div class="puerta"><span class="n-e">20</span></div>
-    <div class="puerta"><span class="n-d">22</span></div>
-    <div class="puerta"><span class="n-b">3</span></div>
-    <div class="puerta"><span class="n-a">18</span></div>
-    <div class="puerta"><span class="n-e">1</span></div>
-    <div class="puerta"><span class="n-d">11</span></div>
-    <div class="puerta"><span class="n-b">13</span></div>
-    <div class="puerta"><span class="n-c">9</span></div>
-    <div class="puerta"><span class="n-a">24</span></div>
-    <div class="puerta"><span class="n-b">5</span></div>
-    <div class="puerta"><span class="n-c">16</span></div>
-  </div>
-
-  <footer class="pie">
-    <section>
-      <p class="marca">Valentino</p>
-      <p class="nombre">Born in Roma<br>Coral Fantasy</p>
-      <p class="detalle">Uomo, eau de toilette 100 ml</p>
-    </section>
-    <section class="precio">
-      <p class="antes">Antes <s>$3,450</s></p>
-      <p class="ahora">$2,460</p>
-      <p class="pagos">Hasta 5 pagos quincenales</p>
-    </section>
-  </footer>
 </div>
 </body>
 </html>
