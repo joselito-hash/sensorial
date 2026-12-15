@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Promoción navideña</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Urbanist:wght@300;400;600;800&display=block" rel="stylesheet">
+<style>
+  /* Historia 1080×1920, promoción navideña de un perfume.
+     Fondo: foto real de ramas de pino con luces (Unsplash, photo-1513297887119-d46091b24bfa), oscurecida
+     para que mande el frasco. Misma línea que las otras piezas: Urbanist, Cormorant para el nombre y un solo rojo. */
+  :root {
+    --papel: #0e1210;
+    --tinta: #f4eef1;
+    --tinta-2: #c3bbbf;
+    --rojo: #e0303f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--papel); }
+
+  .anuncio {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--papel);
+    color: var(--tinta);
+    font-family: "Urbanist", sans-serif;
+  }
+
+  .fondo {
+    position: absolute; inset: 0;
+    background: url("pino.jpg") 38% center / cover no-repeat;
+    filter: brightness(0.78) saturate(1);
+  }
+  /* Arriba y abajo más oscuro para el texto; al centro se ve el pino */
+  .velo {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, rgb(14 18 16 / 0.86) 0, rgb(14 18 16 / 0.35) 620px, rgb(14 18 16 / 0.2) 900px, rgb(14 18 16 / 0.82) 1420px, var(--papel) 1640px);
+  }
+
+  .logo {
+    position: absolute; top: 92px; left: 50%;
+    height: 196px; transform: translateX(-50%);
+  }
+
+  .titular { position: absolute; top: 372px; left: 72px; right: 72px; }
+  .titular h1 {
+    font-weight: 800; font-size: 118px; line-height: 0.96; letter-spacing: -0.04em;
+  }
+  .titular h1 em { font-style: normal; color: var(--rojo); }
+  .titular p { margin-top: 22px; font-weight: 300; font-size: 44px; line-height: 1.2; color: var(--tinta-2); }
+
+  /* Frasco parado sobre la mesa, con reflejo y sombra de contacto */
+  .frasco {
+    position: absolute; right: 56px; bottom: 360px;
+    width: 520px; height: 860px;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .frasco img { position: relative; max-width: 100%; max-height: 100%; width: auto; height: auto; }
+  .frasco img.reflejo {
+    position: absolute; top: 100%; left: 50%;
+    transform: translateX(-50%) scaleY(-1);
+    opacity: 0.14;
+    -webkit-mask-image: linear-gradient(0deg, #000 0%, transparent 22%);
+            mask-image: linear-gradient(0deg, #000 0%, transparent 22%);
+  }
+  .frasco::after {
+    content: ""; position: absolute; left: 50%; bottom: -10px;
+    width: 80%; height: 28px; transform: translateX(-50%);
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.65);
+    filter: blur(16px);
+  }
+
+  .datos { position: absolute; left: 72px; width: 460px; top: 1176px; }
+  .marca { font-weight: 600; font-size: 24px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--tinta-2); }
+  .nombre {
+    margin-top: 10px; padding-bottom: 6px;
+    font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500;
+    font-size: 66px; line-height: 1.04;
+  }
+  .detalle { margin-top: 8px; font-weight: 300; font-size: 30px; color: var(--tinta-2); }
+
+  .precio { margin-top: 42px; font-variant-numeric: tabular-nums; }
+  .antes { font-weight: 400; font-size: 34px; color: var(--tinta-2); }
+  .antes s { text-decoration-thickness: 2px; }
+  .ahora { margin-top: 6px; font-weight: 800; font-size: 128px; line-height: 0.9; letter-spacing: -0.045em; }
+  .ahorro { margin-top: 18px; font-weight: 700; font-size: 34px; color: var(--rojo); }
+</style>
+</head>
+<body>
+<div class="anuncio">
+  <div class="fondo"></div>
+  <div class="velo"></div>
+
+  <img class="logo" src="sensorial-logo.svg" alt="Sensorial Boutique">
+
+  <section class="titular">
+    <h1>Llega antes de <em>Navidad.</em></h1>
+    <p>Pídelo hoy y regálalo a tiempo.</p>
+  </section>
+
+  <div class="frasco">
+    <img src="valentino-coral-fantasy-uomo.png" alt="Valentino Uomo Born in Roma Coral Fantasy">
+    <img class="reflejo" src="valentino-coral-fantasy-uomo.png" alt="">
+  </div>
+
+  <section class="datos">
+    <p class="marca">Valentino</p>
+    <p class="nombre">Born in Roma Coral Fantasy</p>
+    <p class="detalle">Uomo, eau de toilette 100 ml</p>
+
+    <div class="precio">
+      <p class="antes">Antes <s>$3,450</s></p>
+      <p class="ahora">$2,460</p>
+      <p class="ahorro">Ahorras $990</p>
+    </div>
+  </section>
+</div>
+</body>
+</html>
