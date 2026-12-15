@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Llega antes de Navidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Urbanist:wght@500;600;700&display=block" rel="stylesheet">
+<style>
+  /* Historia 1080×1920 con lenguaje de cartel navideño clásico: rojo plano, titular condensado en blanco,
+     la firma de Sensorial gigante y recortada de fondo, el frasco inclinado como en brindis. */
+  :root {
+    --rojo: #d7141f;
+    --blanco: #fbf6f2;
+    --blanco-2: rgb(251 246 242 / 0.78);
+    --sombra: rgb(90 0 6 / 0.45);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--rojo); }
+
+  .anuncio {
+    position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    background: var(--rojo); color: var(--blanco);
+    font-family: "Oswald", sans-serif;
+  }
+
+  /* La firma gigante, como trazo de fondo */
+  .firma {
+    position: absolute; width: 2350px; left: -150px; top: 640px;
+    transform: rotate(-14deg); transform-origin: left center;
+  }
+
+  /* Notas del perfume detrás del frasco: toronja y rosa blanca (PNG de pngimg.com) */
+  .nota { position: absolute; filter: drop-shadow(-14px 22px 22px var(--sombra)); }
+  .nota.toronja { width: 330px; left: 470px; top: 640px; transform: rotate(-14deg); }
+  .nota.rosa { width: 430px; right: -120px; top: 540px; transform: rotate(-8deg); }
+  .nota.gajo { width: 360px; right: -40px; top: 1360px; transform: rotate(-12deg); }
+
+  .titular {
+    position: absolute; left: 60px; right: 60px; top: 110px; text-align: center;
+    font-weight: 700; font-size: 178px; line-height: 0.92; letter-spacing: -0.02em;
+  }
+
+  .frasco {
+    position: absolute; right: -95px; top: 500px; height: 930px;
+    transform: rotate(-16deg);
+    filter: drop-shadow(-30px 40px 36px var(--sombra));
+  }
+
+  .oferta { position: absolute; left: 60px; top: 1120px; }
+  .antes { margin-bottom: 10px; font-family: "Urbanist", sans-serif; font-weight: 600; font-size: 40px; color: var(--blanco-2); }
+  .antes s { text-decoration-thickness: 3px; }
+  .ahora { font-weight: 700; font-size: 196px; line-height: 0.9; letter-spacing: -0.02em; margin-left: -6px; }
+  .pagos { margin-top: 26px; font-weight: 600; font-size: 56px; line-height: 1.04; }
+
+  .letra {
+    position: absolute; left: 60px; right: 60px; top: 1550px;
+    font-family: "Urbanist", sans-serif; font-weight: 600; font-size: 27px; line-height: 1.3;
+    color: var(--blanco-2);
+  }
+  .logo { position: absolute; left: 50%; top: 1665px; height: 150px; transform: translateX(-50%); }
+  .letra b { font-weight: 700; color: var(--blanco); }
+</style>
+</head>
+<body>
+<div class="anuncio">
+  <img class="firma" src="sensorial-wordmark.svg" alt="">
+
+  <h1 class="titular">Llega antes<br>de Navidad</h1>
+
+  <img class="nota toronja" src="notas-donna/toronja.png" alt="">
+  <img class="nota rosa" src="notas-donna/rosa.png" alt="">
+  <img class="nota gajo" src="notas-donna/gajo-toronja.png" alt="">
+
+  <img class="frasco" src="valentino-coral-fantasy-donna.png" alt="Valentino Donna Born in Roma Coral Fantasy">
+
+  <section class="oferta">
+    <p class="antes">Antes <s>$4,100</s></p>
+    <p class="ahora">$2,650</p>
+    <p class="pagos">Hasta 5 pagos<br>quincenales</p>
+  </section>
+
+  <p class="letra"><b>Valentino Donna Born in Roma Coral Fantasy</b><br>Eau de parfum 100 ml.</p>
+
+  <img class="logo" src="sensorial-logo.svg" alt="Sensorial Boutique">
+</div>
+</body>
+</html>
