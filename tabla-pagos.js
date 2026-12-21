@@ -532,6 +532,73 @@
     </article>`;
   }
 
+  /* ---------- Todos sus perfumes en una tabla ----------
+     Junta las tablas de una clienta: todas las fotos con su nombre, lo que falta en total y los
+     pagos que vienen sumados por fecha. Los pagos de la misma fecha van en un renglón; los que
+     no tienen fecha se juntan por su número (primer pago, segundo pago…). Los perfumes ya
+     liquidados salen con su palomita, sin sus pagos. Cada abono sigue contando en su perfume.
+     Cada foto lleva data-ir con el lugar del perfume en `planes` (pagos.js abre su tabla). */
+  function sumar(planes) {
+    const cuentas = planes.map((plan) => ({ plan, e: calcular(plan) }));
+    const suma = (clave) => cuentas.reduce((s, { e }) => s + Math.round(e[clave] * 100), 0) / 100;
+    const renglones = new Map();
+    cuentas.filter(({ e }) => !e.liquidado).forEach(({ plan, e }) => e.pagos.forEach((p, i) => {
+      const clave = fecha(p.fecha) ? p.fecha : `~${String(i).padStart(2, "0")}`;
+      const r = renglones.get(clave) || { nombre: fecha(p.fecha) || p.nombre, monto: 0, falta: 0, perfumes: [] };
+      r.monto += Math.round(p.monto * 100);
+      r.falta += Math.round(p.falta * 100);
+      r.perfumes.push(texto(plan.product_name) || "Perfume");
+      renglones.set(clave, r);
+    }));
+    /* Primero por fecha; los que no tienen fecha ("~") quedan al final */
+    const pagos = [...renglones].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, r]) => ({
+      ...r, monto: r.monto / 100, falta: r.falta / 100,
+      pagado: r.monto > 0 && r.falta === 0, parcial: r.falta > 0 && r.falta < r.monto,
+    }));
+    return { cuentas, pagos, total: suma("total"), abonado: suma("abonado"), pendiente: suma("pendiente"), liquidado: cuentas.every(({ e }) => e.liquidado) };
+  }
+
+  function todos(planes, opciones = {}) {
+    const s = sumar(planes);
+    const cliente = texto(planes[0]?.client_name);
+    const valor = s.liquidado ? s.total : s.pendiente;
+    const frascos = s.cuentas.map(({ plan, e }, i) => {
+      const foto = imagen(plan.image_url);
+      const tono = TONOS.includes(plan.tone) ? plan.tone : "rosa";
+      return `<li><button class="tp-todos__perfume" type="button" data-ir="${i}" data-tono="${tono}">`
+        + `<span class="tp-todos__foto">${foto ? `<img src="${escapar(foto)}" alt="" decoding="async">` : ""}</span>`
+        + `<span class="tp-todos__casa">${escapar(texto(plan.brand))}</span>`
+        + `<span class="tp-todos__nombre">${escapar(texto(plan.product_name) || "Perfume")}</span>`
+        + `<small>${e.liquidado ? '<i class="ph ph-check" aria-hidden="true"></i>Pagado' : `Faltan ${dinero(e.pendiente)}`}</small></button></li>`;
+    }).join("");
+    const filas = s.pagos.map((p) => {
+      const detalle = [p.perfumes.join(", "), p.parcial ? `faltan ${dinero(p.falta)}` : ""].filter(Boolean).join(" · ");
+      return `<li class="tp-pago${p.pagado ? " is-pagado" : ""}${p.parcial ? " is-parcial" : ""}">`
+        + `<span class="tp-pago__concepto"><span class="tp-tachable">${escapar(p.nombre)}</span><small>${escapar(detalle)}</small></span>`
+        + `<span class="tp-pago__monto"><span class="tp-tachable">$ ${numero.format(p.monto)}</span></span>`
+        + `${p.pagado ? '<span class="tp-oculto">, pagado</span>' : ""}</li>`;
+    }).join("");
+    return `<article class="tp tp--todos" data-tono="dorado" data-estado="${s.liquidado ? "liquidado" : "en-curso"}">
+      <div class="tp-cabeza" aria-hidden="true">
+        ${logo()}
+        <p class="tp-titulo"><span class="tp-titulo__a">Tabla de</span> <span class="tp-titulo__b">Pagos</span></p>
+      </div>
+      <ul class="tp-visual tp-todos${planes.length > 4 ? " tp-todos--muchos" : ""}">${frascos}</ul>
+      <p class="tp-nombre"><span class="tp-casa">Tus ${planes.length} perfumes</span></p>
+      <div class="tp-saldo">
+        <p class="tp-saldo__etiqueta">${s.liquidado ? "Total pagado:" : "Pendiente en total:"}</p>
+        <p class="tp-saldo__monto"><span class="tp-raya" aria-hidden="true"></span><strong data-tp-monto="${valor}" aria-hidden="true">${dinero(valor)}</strong><span class="tp-oculto">${dinero(valor)}</span><span class="tp-raya" aria-hidden="true"></span></p>
+      </div>
+      ${filas ? `<section class="tp-tarjeta" aria-label="Pagos de todos tus perfumes">
+        <svg class="tp-marco" aria-hidden="true" focusable="false"><path class="tp-marco__trazo" pathLength="1"/><path class="tp-marco__trazo" pathLength="1"/></svg>
+        <p class="tp-cliente">Cliente: <strong>${escapar(cliente)}</strong></p>
+        <ol class="tp-lista">${filas}</ol>
+      </section>` : ""}
+      <p class="tp-resumen">${s.liquidado ? "Todos tus perfumes están pagados." : s.abonado > 0 ? `Has abonado ${dinero(s.abonado)} de ${dinero(s.total)}.` : `Total: ${dinero(s.total)}`}<small>Toca un perfume para ver su tabla.</small></p>
+      ${opciones.contacto ? `<div class="tp-acciones"><a class="tp-contacto" href="${escapar(opciones.contacto)}" target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>Escríbenos por WhatsApp</a></div>` : ""}
+    </article>`;
+  }
+
   /* Encabezado fijo para varios perfumes (pagos.js): el logo y el título se quedan quietos y
      abajo se desliza cada perfume. Lleva los dos títulos encimados; data-estado dice cuál se ve
      ("en-curso": Tabla de Pagos; "liquidado": Pago completo) y cambia con un desvanecido. */
@@ -1206,6 +1273,6 @@
   window.TablaPagos = {
     TONOS, calcular, pintar, cabecera, montar, intro, telon, logo, parallax, fondo, archivo, guardar,
     dinero, fecha, imagen, marcaDeAgua, nombrePago, escapar, resenaHecha, CALIFICACIONES,
-    fidelidad, cuentaFidelidad, SELLOS, datosPago,
+    fidelidad, cuentaFidelidad, SELLOS, datosPago, sumar, todos,
   };
 })();

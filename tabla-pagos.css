@@ -151,6 +151,40 @@
   line-height: 1.4;
 }
 
+/* Todos sus perfumes en una tabla: dos por renglón (tres si son más de cuatro), centrados */
+.tp .tp-todos {
+  --tp-por-fila: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem 0.75rem;
+  height: auto;
+  padding: 0.9rem 0 0;
+  list-style: none;
+}
+.tp .tp-todos--muchos { --tp-por-fila: 3; }
+.tp-todos li { flex: 0 0 calc((100% - (var(--tp-por-fila) - 1) * 0.75rem) / var(--tp-por-fila)); min-width: 0; }
+.tp-todos__perfume {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.tp-todos__perfume:focus-visible { outline: 2px solid var(--tp-oro); outline-offset: 4px; border-radius: 1rem; }
+.tp-todos__foto { display: block; width: 100%; height: clamp(8rem, 40cqi, 13rem); }
+.tp-todos--muchos .tp-todos__foto { height: clamp(6rem, 28cqi, 10rem); }
+.tp-todos__foto img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0.9rem 1rem rgb(10 6 9 / 0.5)); }
+.tp-todos__casa { min-height: 1.2em; margin-top: 0.6rem; font-size: 0.9rem; line-height: 1.2; }
+.tp-todos__nombre { max-width: 100%; padding: 0 0.2em; color: var(--tp-tono); font-family: "Ms Madi", cursive; font-size: 2rem; line-height: 1.15; overflow-wrap: anywhere; }
+.tp-todos--muchos .tp-todos__nombre { font-size: 1.6rem; }
+.tp-todos__perfume small { display: flex; align-items: center; gap: 0.3rem; color: var(--tp-tinta-2); font-size: 0.8rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tp-todos__perfume small i { color: var(--tp-oro); }
+
 .tp-nombre { grid-area: nombre; display: grid; justify-items: center; max-width: 100%; margin-top: 0.4rem; }
 .tp-casa { font-size: clamp(1.55rem, 7.6cqi, 2.15rem); font-weight: 400; line-height: 1.1; }
 /* Letra manuscrita: interlineado amplio y reserva abajo para que no se corten las colas */
@@ -889,6 +923,7 @@
   .tp--entrada .tp-halo { animation: tp-halo 1400ms var(--tp-suave) calc(var(--tp-t) + 450ms) both; }
   .tp--entrada .tp-frasco { animation: tp-frasco 1200ms var(--tp-suave) calc(var(--tp-t) + 500ms) both; }
   .tp--entrada .tp-frasco img { animation: tp-flota 7s ease-in-out calc(var(--tp-t) + 1700ms) infinite; }
+  .tp--entrada .tp-todos li { animation: tp-sube 800ms var(--tp-suave) calc(var(--tp-t) + 600ms) both; }
   .tp--entrada .tp-casa { animation: tp-sube 700ms var(--tp-suave) calc(var(--tp-t) + 950ms) both; }
   .tp--entrada .tp-perfume { animation: tp-escribe 1200ms cubic-bezier(0.55, 0, 0.25, 1) calc(var(--tp-t) + 1100ms) both; }
 
