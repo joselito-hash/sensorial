@@ -18,7 +18,7 @@ Los tiempos del guion van contados sobre la canción completa (72 segundos). El 
 ## Cambiar una escena
 Cada escena tiene su archivo en `escenas/`: `pueblo`, `libro`, `esferas`, `flor`, `liston`, `cartas`, `camion` y `arbol`. Después de cambiarla, borra su carpeta en `escenas/r/` y corre `render_escenas.sh`. Todas juntas tardan unas tres horas en cuatro núcleos.
 
-En una computadora con tarjeta gráfica se puede correr `TARJETA=1 ./render_escenas.sh` para que la use. Esa opción todavía no se ha probado con una tarjeta real.
+En una computadora con tarjeta NVIDIA conviene correr `TARJETA=1 ./render_escenas.sh`: usa la tarjeta y calcula todo a tamaño completo. Con una RTX 5060 de laptop, en Windows, el árbol salió a unos 2.4 segundos por cuadro; sin tarjeta tarda más de 12 y sale más chico. En Windows, el script se corre desde Git Bash con `PYTHONUTF8=1`.
 
 ## Qué hace cada carpeta
 - `fachada/`: la tienda, las ventanas, el perfume y "Gracias". Sus renders ya vienen en `fin/`. También usa las imágenes del perfume que están en `../calendario/ola`, `../perilla` y `../atomizador.png`, así que no hay que borrarlas.

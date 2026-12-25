@@ -103,10 +103,12 @@ def flor(i):
 def liston_(i):
     k = i-1010; t = i/FPS; out = base('liston', max(0, min(102, k)), .5)
     if k < 1: out = mezcla(base('flor', 101), out, suave((k+1.0)/2.0))
+    if k < 6: textos('flor', out, t)                # el texto anterior termina de irse encima del cambio
     return textos('liston', out, t)
 def cartas(i):
     k = i-1110; t = i/FPS; out = base('cartas', max(0, min(104, k)), 0)
     if k < 4: out = mezcla(base('liston', min(102, i-1010), .5), out, suave((k+4)/8))
+    if k < 6: textos('liston', out, t)
     return textos('cartas', out, t)
 def camion(i):
     k = i-1210; t = i/FPS; out = base('camion', max(0, min(102, k)), 0); bl = np.float32([250, 240, 239])
@@ -121,7 +123,7 @@ def logo():
 def arbol(i, texto=True):
     k = i-1310; t = i/FPS; f = k if k < 292 else 292+24*(1-math.exp(-(k-292)/24.)); a = int(f); out = base('arbol', max(0, min(316, a)), .9)
     if f-a > .02 and a < 316: out = mezcla(out, base('arbol', a+1, .9), f-a)
-    if k < 2: out = mezcla(base('camion', 102, 0), out, suave((k+1)/3))
+    if k < 4: out = mezcla(cv2.warpAffine(base('camion', 98, 0), np.float32([[1, 0, 0], [0, 1, 42*(k+2)]]), (W, H), borderMode=cv2.BORDER_REFLECT_101), out, suave((k+2)/6))      # el 98 es el último sin el pétalo blanco pegado al lente; sigue cayendo mientras se funde
     out = oscurece(out, (.64-.20*suave((k-140)/30))*suave((k-6)/14), 880, (70, 5, 12) if k > 60 else (30, 10, 12))
     if 92 < k < 136: m = (.62*suave((k-94)/9)*(1-suave((k-120)/14))*np.exp(-((np.arange(H)-505)/120.)**2))[:, None, None].astype(np.float32); out += (np.float32([84, 8, 15])-out)*m      # el arco blanco pasa justo detrás del último renglón
     if texto: textos('arbol', out, t); firma(out, t)
