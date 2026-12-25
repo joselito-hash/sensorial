@@ -27,7 +27,7 @@ Pide por WhatsApp ↓
 
 ```
 Perfumes con entrega personal en Acapulco y envío nacional
-WhatsApp 5650569410
+WhatsApp 744 542 4972
 ```
 
 ## Descripción de la cuenta en TikTok, sin el número
@@ -43,7 +43,7 @@ Envíos nacionales
 Título: Pide por WhatsApp.
 
 ```
-https://wa.me/525650569410
+https://wa.me/527445424972
 ```
 
 ## Enlace de la página
@@ -72,7 +72,7 @@ Que pasen estos días con la gente que más quieren. ¡Feliz Navidad!
 ```
 Una carta de Navidad para quienes nos compraron este año. Gracias por confiar en nosotros.
 
-¿Apenas nos conoces? Somos Sensorial Boutique. Tenemos perfumes árabes, de diseñador y de nicho, con entregas personales en Acapulco y envíos nacionales. Escríbenos por WhatsApp al 56 5056 9410 y te ayudamos a elegir.
+¿Apenas nos conoces? Somos Sensorial Boutique. Tenemos perfumes árabes, de diseñador y de nicho, con entregas personales en Acapulco y envíos nacionales. Escríbenos por WhatsApp al 744 542 4972 y te ayudamos a elegir.
 
 ¿Te regalaron perfume esta Navidad? Cuéntanos cuál.
 
