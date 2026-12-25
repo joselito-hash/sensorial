@@ -6,6 +6,7 @@
 import sys, os, math, numpy as np, cv2
 import bruma as B, perilla_tiempo as K
 cv2.setNumThreads(1)
+from reloj import vid, QUITA
 AQUI = os.path.dirname(os.path.abspath(__file__)); FIN = os.environ.get('RENDERS', f'{AQUI}/fin'); OLA = os.environ.get('OLA', f'{AQUI}/../../calendario/ola')
 W, H, FPS, T = 1080, 1920, 25, 72.0; N = round(T*FPS)
 ROJO = B.ROJO[::1].astype(np.float32); BLANCO = B.BLANCO
@@ -18,8 +19,8 @@ def lee(p, alfa=False):
     return cv2.cvtColor(a, cv2.COLOR_BGRA2RGBA) if a.ndim == 3 and a.shape[2] == 4 else cv2.cvtColor(a, cv2.COLOR_BGR2RGB)
 def hay(p): return os.path.exists(p) or os.path.exists(p[:-4]+'.webp')
 
-# ---------- guion (segundos) ----------
-ABRE = {4: .37, 7: .70, 9: 1.04, 12: 1.37, 15: 1.70, 18: 2.04, 21: 2.70, 22: 6.70, 23: 10.70, 24: 14.34}   # cada hoja arranca un pelito antes del golpe de la canción
+# ---------- guion (segundos de la canción; reloj.py dice cuáles se salta el video) ----------
+ABRE = {4: .37, 7: .70, 9: 1.04, 12: 1.37, 15: 1.70, 18: 2.04, 21: 2.37, 22: 4.37, 23: 12.37, 24: 14.34}   # cada hoja arranca un pelito antes del golpe de la canción
 CIERRA = {24: 65.46, **{n: g-.18 for n, g in zip((23, 22, 21, 18, 15, 12, 9, 7, 4), (66.40, 66.75, 66.93, 67.07, 67.24, 67.40, 67.74, 67.93, 68.39))}}   # el portazo y cada cierre caen en un golpe
 SPRAY = 16.72                                                                                 # primer disparo; el segundo va B.GAP después
 LINEAS = [18.70, 19.04, 19.37]; LOGO = 19.70                                                  # entra el agradecimiento
@@ -34,11 +35,11 @@ def fondo(s, antes):
 def f2c(x, y, s): return ((x-PX[0])/PX[2], (y-PX[1])/PX[2], s*PX[2])
 TODO, V21, V22, V23 = (540, 960, 1.0), (205, 204.5, 4.72), (875, 538, 4.72), (540, 872, 4.72)
 PUERTA, CERCA, CARTEL = (540, 1440, 2.0), c2f(470, 702, 1.38), c2f(540, 960, 1.0)
-# (hasta, 'fija', deriva por segundo)  o  (hasta, 'va', destino, salto)
+# (hasta, 'fija', deriva por segundo)  o  (hasta, 'va', destino, salto); aquí en segundos del video
 ENTRA = 14.88                                                                                 # empieza a pasar por la puerta
 LEJOS = (540, 978, 1.055)
-RUTA = [(2.08, 'fija', .010), (2.86, 'va', V21, 0), (6.12, 'fija', .012), (6.84, 'va', V22, .55), (10.12, 'fija', .012), (10.84, 'va', V23, .55), (13.52, 'fija', .012),
-        (14.40, 'va', PUERTA, 0), (ENTRA, 'fija', .02), (ENTRA+1.22, 'va', CERCA, 0), (SPRAY+.28, 'fija', .012), (SPRAY+2.20, 'va', CARTEL, 0), (SALE, 'fija', 0), (SALE+1.50, 'va', LEJOS, 0), (71.7, 'va', TODO, 0), (T, 'fija', 0)]
+RUTA = [(1.75, 'fija', .010), (2.53, 'va', V21, 0), (3.85, 'fija', .012), (4.51, 'va', V22, .55), (5.85, 'fija', .012), (6.51, 'va', V23, .55), (7.64, 'fija', .012), (vid(14.40), 'va', PUERTA, 0),
+        (vid(ENTRA), 'fija', .02), (vid(ENTRA+1.22), 'va', CERCA, 0), (vid(SPRAY+.28), 'fija', .012), (vid(SPRAY+2.20), 'va', CARTEL, 0), (vid(SALE), 'fija', 0), (vid(SALE+1.50), 'va', LEJOS, 0), (vid(71.7), 'va', TODO, 0), (vid(T), 'fija', 0)]
 QUIETA = bool(os.environ.get('SIN_DERIVA'))
 CORTES = f'{round((ENTRA+.76)*FPS)},{round((SALE+.10)*FPS)}'                                        # cambios de escena para las paletas del GIF: entra y sale del cuarto rojo
 def ease(u, a=.82):
@@ -50,14 +51,14 @@ def respira(t):
 def camara(t):
     t %= T; x, y, s = _ruta(t); return x, y, s*respira(t)
 def _ruta(t):
-    est = TODO; t0 = 0.0
+    est = TODO; t0 = 0.0; t = vid(t)
     for seg in RUTA:
         fin = seg[0]; q = min(t, fin)
         if seg[1] == 'fija':
             d = 0 if QUIETA else q-t0; g = math.exp(seg[2]*(d-.35*(1-math.exp(-d/.35)))); x, y, s = est
             act = (x, y, s*g)
         else:
-            a, b = est, seg[2]; e = ease((q-t0)/(fin-t0), .70 if fin == SALE+1.50 else .82); s = math.exp(math.log(a[2])*(1-e)+math.log(b[2])*e)
+            a, b = est, seg[2]; e = ease((q-t0)/(fin-t0), .70 if fin == vid(SALE+1.50) else .82); s = math.exp(math.log(a[2])*(1-e)+math.log(b[2])*e)
             if abs(math.log(a[2]/b[2])) > .15: w = (1/s-1/b[2])/(1/a[2]-1/b[2])                  # acercamiento: el centro sigue al zoom
             else: w = 1-e
             act = (b[0]+(a[0]-b[0])*w, b[1]+(a[1]-b[1])*w, s*math.exp(-seg[3]*math.sin(math.pi*e)**2))
@@ -81,7 +82,7 @@ def orilla_puerta(w, h, n, zona):
 KF = 14; NC = 12                                                                              # cuadros que tardan en abrir las hojas y en cerrar la puerta
 def cuadro_hoja(n, t):
     """Qué cuadro de apertura toca: 0 cerrada, 14 abierta, ('c', q) puerta cerrándose."""
-    t %= T; k = num(t-ABRE[n]); q = num(t-CIERRA[n])
+    t %= T; k = num(vid(t)-vid(ABRE[n])); q = num(vid(t)-vid(CIERRA[n]))
     if q >= 0:
         if n == 24: return ('c', q) if q < NC else 0
         return [4, 3, 3, 2, 1][q] if q < 5 else 0
@@ -265,9 +266,10 @@ def sprite(rad):
 SN = [sprite(x) for x in RN]
 def nieve(ts, cams):
     """Copos vistos por la cámara; promedia los subinstantes para que el barrido se vea natural."""
+    D = T-QUITA; ts = [vid(t) for t in ts]                                                    # la nevada da la vuelta completa en lo que dura el video
     out = np.zeros((H, W), np.float32); acu = [np.zeros(H*W) for _ in RN]
     for t, (cx, cy, s) in zip(ts, cams):
-        f = s**.33; k = (.55+1.15*nd)*1.25; x = nx+nm*np.sin(2*math.pi*nq*t/T+nf)-(cx-540)*k; y = ny+nv*(H+160)*t/T-(cy-960)*k*.8
+        f = s**.33; k = (.55+1.15*nd)*1.25; x = nx+nm*np.sin(2*math.pi*nq*t/D+nf)-(cx-540)*k; y = ny+nv*(H+160)*t/D-(cy-960)*k*.8
         x = np.mod(x, W+160)-80; y = np.mod(y, H+160)-80; x = (x-W/2)*f+W/2; y = (y-H/2)*f+H/2; r = nr*s**.30
         idx = np.abs(np.log(r)[:, None]-np.log(RN)).argmin(1); ok = (x > 1) & (x < W-2) & (y > 1) & (y < H-2)
         for q in range(len(RN)):
@@ -285,18 +287,18 @@ def _pufs():
     r = np.random.default_rng(17); L = []
     def puf(t0, x, y, an, n, f=1.0, caida=520): L.append((t0+r.random(n)**1.6*.16, x+r.uniform(-an, an, n), y+r.uniform(-4, 6, n), r.normal(0, 26, n), r.uniform(-60, 30, n)*f, np.clip(r.lognormal(.72, .55, n), .8, 6.5)*f, r.uniform(.55, 1.1, n)*caida/520))
     for n, t0 in ABRE.items():
-        if n in REPISA: puf(t0+.12, *REPISA[n], 112, 46)
+        if n in REPISA: puf(vid(t0)+.12, *REPISA[n], 112, 46)
     for n, t0 in CIERRA.items():
-        if n in REPISA: puf(t0+.18, *REPISA[n], 112, 64)
-    puf(CIERRA[24]+.46, 540, 1222, 230, 150)                                                  # portazo: cae nieve de la marquesina
-    for t0, x, y, an, n in ((68.39, 540, 1012, 520, 170), (69.08, 205, 978, 112, 90), (69.38, 875, 640, 112, 100), (69.72, 540, 306, 112, 100), (69.90, 540, 1222, 230, 130), (70.76, 875, 978, 112, 80)): puf(t0-.02, x, y, an, n, 1.12)
+        if n in REPISA: puf(vid(t0)+.18, *REPISA[n], 112, 64)
+    puf(vid(CIERRA[24])+.46, 540, 1222, 230, 150)                                                  # portazo: cae nieve de la marquesina
+    for t0, x, y, an, n in ((68.39, 540, 1012, 520, 170), (69.08, 205, 978, 112, 90), (69.38, 875, 640, 112, 100), (69.72, 540, 306, 112, 100), (69.90, 540, 1222, 230, 130), (70.76, 875, 978, 112, 80)): puf(vid(t0)-.02, x, y, an, n, 1.12)
     return [np.concatenate(q) for q in zip(*L)]
 PF = _pufs(); from collections import OrderedDict
 def cae(t, cam):
     """Cobertura de la nieve que cae de las repisas, vista por la cámara."""
     out = np.zeros((H, W), np.float32); t0, x, y, vx, vy, r, vi = PF
     for q in (-.012, 0, .012):
-        u = t+q-t0; ok = (u > 0) & (u < vi); u = u[ok]
+        u = vid(t)+q-t0; ok = (u > 0) & (u < vi); u = u[ok]
         if not len(u): continue
         g = 900; vt = 380+40*r[ok]; Y = y[ok]+vt*(u-(1-np.exp(-g/vt*u))*vt/g)+vy[ok]*u*np.exp(-3*u); X = x[ok]+vx[ok]*u+5*np.sin(7*u+x[ok]); R = r[ok]*(1-(u/vi[ok])**3); sx, sy, z = (X-cam[0])*cam[2]+W/2, (Y-cam[1])*cam[2]+H/2, cam[2]
         rr = np.maximum(R*z**.8, .3); idx = np.abs(np.log(rr)[:, None]-np.log(RN)).argmin(1)

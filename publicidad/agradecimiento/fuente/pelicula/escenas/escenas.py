@@ -31,10 +31,10 @@ TXT = dict(
  cartas=[B('cuelga', 45.22, ("Y cuando nos", 108, 330, [44.45, 44.60, 44.76]), ("escriben", 126, 466, [45.00]), color=VERDE, sombra=ROSITA),
          B('cuelga', 46.26, ("para contarnos", 108, 330, [45.42, 45.56]), ("que le encantó,", 118, 466, [45.76, 45.86, 45.96]), color=VERDE, sombra=ROSITA),
          B('cuelga', 47.64, ("la sonrisa", 152, 330, [46.43, 46.55], ROJO), ("es nuestra.", 162, 498, [46.76, 46.90], ROJO), color=VERDE, sombra=ROSITA)],
- camion=[B('brinca', 49.58, ("A quienes hicieron", 98, 300, [48.45, 48.55, 48.74]), ("su primer pedido,", 106, 428, [48.92, 49.02, 49.12]), color=VERDE, sombra=CLARO),
-         B('brinca', 51.56, ("gracias", 180, 290, [49.74], ROJO), ("por darnos", 100, 408, [50.02, 50.14]), ("la oportunidad", 112, 524, [50.41, 50.52]), ("de sorprenderlos.", 106, 638, [50.76, 50.88]), color=VERDE, sombra=CLARO)],
+ camion=[B('brinca', 49.50, ("A quienes hicieron", 98, 300, [48.45, 48.55, 48.74]), ("su primer pedido,", 106, 428, [48.92, 49.02, 49.12]), color=VERDE, sombra=CLARO),
+         B('brinca', 51.43, ("gracias", 180, 290, [49.74], ROJO), ("por darnos", 100, 408, [50.02, 50.14]), ("la oportunidad", 112, 524, [50.41, 50.52]), ("de sorprenderlos.", 106, 638, [50.68, 50.80]), color=VERDE, sombra=CLARO)],
  arbol=[B('crece', 55.10, ("A quienes volvieron", 94, 300, [52.76, 52.88, 53.02]), ("y nos", 104, 420, [53.43, 53.52]), ("recomendaron,", 124, 550, [53.76]), sombra=SALA),
-        B('crece', 58.12, ("gracias", 184, 286, [55.43]), ("por hacer crecer", 104, 410, [55.76, 55.90, 56.08]), ("a Sensorial.", 134, 544, [56.43, 56.52]), sombra=SALA),
+        B('crece', 58.12, ("gracias", 184, 278, [55.43]), ("por hablar tan bonito", 90, 412, [55.76, 55.87, 56.00, 56.10]), ("de nosotros.", 134, 544, [56.43, 56.52]), sombra=SALA),
         B('brilla', 60.16, ("Gracias por", 104, 276, [58.43, 58.58]), ("ser parte de", 104, 390, [58.76, 58.88, 59.0]), ("nuestra historia.", 114, 506, [59.12, 59.35]), sombra=SALA),
         B('brinca', 62.12, ("¡Feliz", 204, 326, [60.42]), ("Navidad!", 198, 508, [60.76]), sombra=SALA),
         B('brilla', 99.0, ("Con cariño,", 116, 286, [62.40, 62.58]), sombra=SALA)],
@@ -99,7 +99,7 @@ def flor(i):
     k = i-909; t = i/FPS; out = base('flor', max(0, min(101, k)))
     if 9 < k < 31: out = alisa(out, int(np.interp(k, [11, 13, 15, 17, 19], [303, 286, 274, 265, 260])), 1308, 27, 62)
     if k < 2: out = mezcla(base('esferas', min(104, i-810)), out, suave((k+1.5)/3.5))
-    return textos('flor', oscurece(out, .66*suave((k-14)/14)*(1-suave((k-90)/8)), 800), t)
+    return textos('flor', oscurece(out, .66*suave((k-6)/16)*(1-suave((k-90)/8)), 800), t)
 def liston_(i):
     k = i-1010; t = i/FPS; out = base('liston', max(0, min(102, k)), .5)
     if k < 1: out = mezcla(base('flor', 101), out, suave((k+1.0)/2.0))
@@ -123,6 +123,7 @@ def arbol(i, texto=True):
     if f-a > .02 and a < 316: out = mezcla(out, base('arbol', a+1, .9), f-a)
     if k < 2: out = mezcla(base('camion', 102, 0), out, suave((k+1)/3))
     out = oscurece(out, (.64-.20*suave((k-140)/30))*suave((k-6)/14), 880, (70, 5, 12) if k > 60 else (30, 10, 12))
+    if 92 < k < 136: m = (.62*suave((k-94)/9)*(1-suave((k-120)/14))*np.exp(-((np.arange(H)-505)/120.)**2))[:, None, None].astype(np.float32); out += (np.float32([84, 8, 15])-out)*m      # el arco blanco pasa justo detrás del último renglón
     if texto: textos('arbol', out, t); firma(out, t)
     return out
 def firma(out, t):

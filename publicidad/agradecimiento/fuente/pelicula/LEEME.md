@@ -1,9 +1,11 @@
 # Gracias, la carta de Navidad
 
-Video de 72 segundos que se repite sin corte. Empieza en la tienda con sus ventanas, sigue con "Gracias", y después una carta recorre ocho escenas en 3D hasta el árbol. Todo está modelado con Blender y va al ritmo de la canción.
+Video de 66 segundos que se repite sin corte. Empieza en la tienda con sus ventanas, sigue con "Gracias", y después una carta recorre ocho escenas en 3D hasta el árbol. Todo está modelado con Blender y va al ritmo de la canción.
 
 ## La canción
 No se guarda aquí porque este repositorio es público y la canción tiene derechos de autor. Por eso `gracias-carta.mp4` trae solo los sonidos de movimiento. Para sacar la versión con canción se corre `./exportar.sh cancion.mp3`.
+
+Los tiempos del guion van contados sobre la canción completa (72 segundos). El video se salta seis de ellos en los testimonios para que esa parte sea corta: la canción brinca del segundo 4.43 al 10.43, que son dos golpes con el mismo acorde. Eso se controla en `fachada/reloj.py`.
 
 ## Cambiar un texto de la carta
 1. En `escenas/escenas.py` busca `TXT`. Cada renglón trae el texto, su tamaño, su altura y el segundo en que entra cada palabra.

@@ -1,9 +1,11 @@
 # Sonidos de movimiento de la película. No hay nada grabado: cada soplido, campanita, golpe de madera y crujido se fabrica aquí con números.
 # Uso: python sonidos.py cancion.wav salida/   (escribe efectos.wav, mezcla.wav y eventos.json)
-import sys, json, math, numpy as np, soundfile as sf
+import sys, os, json, math, numpy as np, soundfile as sf
 from scipy import signal
 from scipy.ndimage import minimum_filter1d
-SR = 44100; T = 72.0; N = int(SR*T); COLA = 3*SR; R = np.random.default_rng(2026); PI = np.pi
+AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, f'{AQUI}/../fachada')
+from reloj import vid, JUNTA, QUITA, DURA                                                    # los tiempos de abajo van en segundos de la canción; vid() los pasa a segundos del video
+SR = 44100; T = DURA; N = int(SR*T); COLA = 3*SR; R = np.random.default_rng(2026); PI = np.pi
 
 # ---------- medir volumen (norma BS.1770, con ventanas cortas) ----------
 def _pondera():
@@ -102,19 +104,19 @@ AJUSTE = np.array([(0, -1.5), (14, -1), (17.2, -1.5), (17.8, -3), (18.5, -1.5), 
 SECO = np.zeros((N+COLA, 2)); ECO = np.zeros((N+COLA, 2)); EVENTOS = []; CANCION = None
 def pon(t, x, db, eco=.22, nombre='', ancla=0.0):
     """Coloca un sonido en el instante t (ancla = cuánto antes empieza). db = volumen contra el de la canción en ese momento."""
-    a = nivel(x); L = CANCION(t); g = 10**((L+db+float(np.interp(t, *AJUSTE))-a)/20); i = int(round((t-ancla)*SR)); y = x*g
+    v = vid(t); a = nivel(x); L = CANCION(v); g = 10**((L+db+float(np.interp(t, *AJUSTE))-a)/20); i = int(round((v-ancla)*SR)); y = x*g
     if i < 0: y = y[-i:]; i = 0
-    m = min(len(y), len(SECO)-i); SECO[i:i+m] += y[:m]; ECO[i:i+m] += y[:m]*eco; EVENTOS.append(dict(t=round(t, 3), dur=round(len(x)/SR, 2), db=db, nombre=nombre))
+    m = min(len(y), len(SECO)-i); SECO[i:i+m] += y[:m]; ECO[i:i+m] += y[:m]*eco; EVENTOS.append(dict(t=round(v, 3), dur=round(len(x)/SR, 2), db=db, nombre=nombre))
 X = lambda x: (x/1080*2-1)*.62                                                                # lugar en pantalla -> lugar en el estéreo
 VEN = {21: (205, 306), 7: (540, 306), 15: (875, 306), 9: (205, 640), 12: (540, 640), 22: (875, 640), 18: (205, 978), 23: (540, 978), 4: (875, 978)}
 
 def fachada():
-    pon(1.0, viento(15.4, ((0, .9), (.05, 1), (.86, 1), (1, 0))), -28, .1, 'viento', 1.0)
+    pon(1.0, viento(9.4, ((0, .9), (.08, 1), (.78, 1), (1, 0))), -28, .1, 'viento', 1.0)
     for j, n in enumerate((4, 7, 9, 12, 15, 18)):                                             # seis ventanas, una por pulso, cada una un poco más aguda
         t = (.43, .76, 1.10, 1.43, 1.76, 2.10)[j]; p = X(VEN[n][0]); F = notas(t, 1000, 2700); pon(t, junta((madera(1.0+.07*j, p), 1, 0), (cerrojo(p), .30, 0), (aire(.26, ((0, 900), (.4, 2100), (1, 1200)), .8, .3, 1.6, ((0, p),)), .22, 0), (granos(.42, 90, sube=.2, pan=((0, p),), regado=.12), .16, .10)), -13.5, .24, f'ventana {n}'); pon(t, campana(F[min(j+(j > 2), len(F)-1)], .9, 'celesta', p*.8), -20, .5, 'campanita')
-    pon(2.43, aire(.95, ((0, 420), (.5, 1500), (1, 600)), .9, .48, 2.0, ((0, .1), (1, -.45))), -16, .2, 'acercamiento', .46)
-    for t, n in ((2.76, 21), (6.76, 22), (10.76, 23)): p = X(540+.35*(VEN[n][0]-540)); pon(t, junta((madera(.86, p, 1.2), 1, 0), (cerrojo(p), .36, 0), (aire(.34, ((0, 700), (.4, 1700), (1, 900)), .9, .3, 1.6, ((0, p),)), .26, 0), (granos(.6, 170, sube=.15, pan=((0, p),), regado=.2), .2, .12)), -12.5, .24, f'ventana {n}'); pon(t+.02, junta(*[(campana(f, 1.3, 'celesta', p), .8, .055*i) for i, f in enumerate(notas(t, 1150, 2700)[:3])]), -20, .5, 'campanita')
-    pon(6.46, aire(.86, ((0, 480), (.5, 2100), (1, 620)), .9, .5, 2.0, ((0, -.6), (1, .6))), -15, .2, 'paneo', .42); pon(10.46, aire(.86, ((0, 480), (.5, 2000), (1, 620)), .9, .5, 2.0, ((0, .6), (1, -.1))), -15, .2, 'paneo', .42)
+    pon(2.12, aire(.90, ((0, 420), (.5, 1500), (1, 600)), .9, .48, 2.0, ((0, .1), (1, -.45))), -16, .2, 'acercamiento', .44)
+    for t, n in ((2.43, 21), (4.43, 22), (12.43, 23)): p = X(540+.35*(VEN[n][0]-540)); pon(t, junta((madera(.86, p, 1.2), 1, 0), (cerrojo(p), .36, 0), (aire(.34, ((0, 700), (.4, 1700), (1, 900)), .9, .3, 1.6, ((0, p),)), .26, 0), (granos(.6, 170, sube=.15, pan=((0, p),), regado=.2), .2, .12)), -12.5, .24, f'ventana {n}'); pon(t+.02, junta(*[(campana(f, 1.3, 'celesta', p), .8, .055*i) for i, f in enumerate(notas(t, 1150, 2700)[:3])]), -20, .5, 'campanita')
+    pon(4.17, aire(.80, ((0, 480), (.5, 2100), (1, 620)), .9, .5, 2.0, ((0, -.6), (1, .6))), -15, .2, 'paneo', .39); pon(12.17, aire(.80, ((0, 480), (.5, 2000), (1, 620)), .9, .5, 2.0, ((0, .6), (1, -.1))), -15, .2, 'paneo', .39)
     pon(13.98, aire(1.05, ((0, 1500), (.5, 900), (1, 420)), 1.0, .45, 1.9, ((0, 0),)), -17, .2, 'se aleja', .48)
     pon(14.42, junta((cerrojo(0), .55, 0), (madera(.62, 0, 1.5), 1, .04), (aire(.9, ((0, 260), (.5, 700), (1, 380)), 1.0, .4, 1.6), .35, .03), (cascabel(9, .10), .20, .06)), -12.5, .3, 'puerta 24 se abre'); pon(14.50, brillo(14.5, 6, .45, 1200, 3000, largo=.9), -21, .55, 'luz de adentro')
     pon(15.45, aire(1.35, ((0, 380), (.5, 1350), (1, 420)), 1.05, .5, 2.2), -16, .3, 'entra', .66)
@@ -198,8 +200,13 @@ def limita(x, techo=-1.0, antes=.004, suelta=.09):
 def lufs(x):
     p = potencia(x, 400)[int(.2*SR):-int(.2*SR):int(.1*SR)]; L = 10*np.log10(p+1e-12)-.691; q = p[L > -70]; r = 10*np.log10(q.mean())-.691-10; q = p[(L > -70) & (L > r)]; return 10*np.log10(q.mean())-.691
 
+def une(c, antes=.068, cruza=.012):
+    """Quita seis segundos de canción: justo antes del golpe de JUNTA brinca al golpe que suena QUITA segundos después (mismo acorde), con un cruce cortito."""
+    a = int(round((JUNTA-antes)*SR)); q = int(round(QUITA*SR)); n = int(cruza*SR); u = np.linspace(0, 1, n)[:, None]; e = np.sqrt(1-u), np.sqrt(u)
+    return np.r_[c[:a], c[a:a+n]*e[0]+c[a+q:a+q+n]*e[1], c[a+q+n:]]
+
 if __name__ == '__main__':
-    c, sr = sf.read(sys.argv[1], always_2d=True); assert sr == SR; c = c[:N]*10**(-1.9/20); k = int(.03*SR); c[-k:] *= np.linspace(1, 0, k)[:, None]                   # la canción baja 1.9 dB para dar lugar a los efectos
+    c, sr = sf.read(sys.argv[1], always_2d=True); assert sr == SR; c = une(c)[:N]*10**(-1.9/20); k = int(.03*SR); c[-k:] *= np.linspace(1, 0, k)[:, None]                   # la canción baja 1.9 dB para dar lugar a los efectos
     P = potencia(c, 1600); LC = 10*np.log10(P+1e-12)-.691; LC = np.maximum(LC, np.percentile(LC, 20)); CANCION = lambda t: float(LC[int(np.clip(t*SR, 0, N-1))])
     sal = sys.argv[2].rstrip('/'); PARTES = (fachada, gracias, nieve, pueblo, libro, esferas, flor, liston, cartas, camion, arbol, regreso)
     def arma():

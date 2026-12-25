@@ -66,13 +66,13 @@ class Bloque:
     """Renglones centrados que entran palabra por palabra en los golpes de la música y se van juntos en `sale`."""
     def __init__(s, modo, sale, renglones, color=CREMA, sombra=(np.float32([6, 26, 21]), .62, 16, 7), dur=.26, giro=0.0, hacia=-1):
         s.modo, s.sale, s.dur, s.sombra, s.hacia = modo, sale, dur, sombra, hacia; s.L = []; s.ren = [tuple(r[:4])+(r[4] if len(r) > 4 else color,) for r in renglones]; s.y0 = 1e9; s.y1 = 0; s.t0 = 1e9
-        for r in renglones:
+        for nr, r in enumerate(renglones):
             txt, px, y, golpes = r[:4]; col = r[4] if len(r) > 4 else color; an = ancho(txt, px); x0 = W/2-an/2; f = fuente(px); w = 0; j = 0
             if an > W-116: print('OJO, renglón ancho:', txt, round(an))
             for i, c in enumerate(txt):
                 if c == ' ': w += 1; j = 0; continue
                 x = x0+(f.getlength(txt[:i+1], features=['-liga'])-f.getlength(c))/SS; t = golpes[min(w, len(golpes)-1)] if isinstance(golpes, (list, tuple)) else golpes+w*.0
-                s.L.append((c, px, x, y, t+j*PASO[modo], len(s.L), col)); j += 1; s.t0 = min(s.t0, t)
+                s.L.append((c, px, x, y, t+j*PASO[modo], len(s.L), col, nr)); j += 1; s.t0 = min(s.t0, t)
             s.y0 = min(s.y0, y-1.25*px); s.y1 = max(s.y1, y+.55*px)
         s.n = len(s.L)
     def activo(s, t): return s.t0-.8 < t < s.sale+s.dur+.25
@@ -80,10 +80,11 @@ class Bloque:
         """Color premultiplicado y opacidad, promediando los subinstantes `ts`."""
         C = np.zeros((H, W, 4), np.float32); f = MODOS[s.modo]
         for t in ts:
-            for c, px, x, y, t0, n, col in s.L:
+            for c, px, x, y, t0, n, col, nr in s.L:
                 p = f(t-t0, n, AZAR[n % 97])
                 if p is None: continue
-                dx, dy, g, sx, sy, op, pv, br = p; e = (t-s.sale-.006*(n % 9))/s.dur
+                dx, dy, g, sx, sy, op, pv, br = p; dy *= .34 if nr and s.modo == 'cuelga' else 1          # los renglones de abajo caen de más cerca para no encimarse con el de arriba
+                e = (t-s.sale-.006*(n % 9))/s.dur
                 if e > 0: op *= 1-suave(e); dy += s.hacia*.55*e*e*(1 if e < 1 else 1); 
                 if op <= .003: continue
                 im, ox, oy = glifo(c, px); an = im.shape[1]/SS; cx = x-ox/SS+an/2; cy = y-pv*px

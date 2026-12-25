@@ -1,5 +1,5 @@
 # Escenas 15 y 18: dentro de la boutique, el árbol crece un nivel con cada golpe; al final se enciende la estrella.
-# "A quienes volvieron y nos recomendaron, gracias por hacer crecer a Sensorial." / "Gracias por ser parte de nuestra historia." / "¡Feliz Navidad!"
+# "A quienes volvieron y nos recomendaron, gracias por hablar tan bonito de nosotros." / "Gracias por ser parte de nuestra historia." / "¡Feliz Navidad!"
 from vehiculo import *
 from rosa import *
 A = argumentos(); K0, K1 = -1, 316; G = random.Random(33); g = np.random.default_rng(33)       # cuadro 0 = 52.40 s
