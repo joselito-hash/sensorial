@@ -10,7 +10,7 @@
 (() => {
   "use strict";
 
-  const WHATSAPP = "525650569410"; // +52 56 5056 9410, el mismo número que CONFIG.whatsapp en app.js
+  const WHATSAPP = "527445424972"; // +52 744 542 4972, el mismo número que CONFIG.whatsapp en app.js
   /* Datos para transferir, en la hoja "Datos de pago" (junto a las tablas). numero: la CLABE
      o la tarjeta, sin espacios (se muestra agrupada y se copia completa). */
   const DATOS_PAGO = { titular: "José Isaías", banco: "BBVA", etiqueta: "CLABE", numero: "012180015270556274" };
@@ -707,18 +707,21 @@
      lugar, sin tapar la tabla. */
   function carruselHTML(grupo, inicial, conTarjeta) {
     const hojas = grupo.map((plan, i) => `<div class="tp-hoja" role="group" aria-roledescription="perfume" aria-label="${i + 1} de ${grupo.length}: ${T.escapar(nombreDe(plan))}">${T.pintar(plan, opcionesDe(plan))}</div>`).join("");
+    /* Con dos perfumes o más, la hoja 1 los junta todos y cada perfume se recorre un lugar */
+    const varias = grupo.length > 1;
+    const primera = varias ? 2 : 1;
     const botones = grupo.map((plan, i) => {
       const e = T.calcular(plan);
       const avance = e.total > 0 ? Math.min(1, e.abonado / e.total) : 0;
       const estado = e.liquidado ? "Pagado" : `Faltan ${T.dinero(e.pendiente)}`;
-      return `<button class="tp-frascos__boton${e.liquidado ? " is-pagado" : ""}" type="button" data-hoja="${i + 1}" data-avance="${avance.toFixed(3)}" aria-label="${T.escapar(`${nombreDe(plan)}, ${estado.toLowerCase()}`)}">`
+      return `<button class="tp-frascos__boton${e.liquidado ? " is-pagado" : ""}" type="button" data-hoja="${i + primera}" data-avance="${avance.toFixed(3)}" aria-label="${T.escapar(`${nombreDe(plan)}, ${estado.toLowerCase()}`)}">`
         + `<span class="tp-frascos__num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>`
         + `<span class="tp-frascos__texto" aria-hidden="true"><b>${T.escapar(cortoDe(plan))}</b><small>${e.liquidado ? '<i class="ph ph-check" aria-hidden="true"></i>' : ""}${T.escapar(estado)}</small></span>`
         + '<span class="tp-frascos__barra" aria-hidden="true"></span></button>';
     }).join("");
     /* A la izquierda de las tablas (deslizando hacia la derecha), una sola hoja con los datos de
        pago, "¿mi perfume es original?" y, si está prendida en el panel, la tarjeta de fidelidad.
-       Es la hoja 0: los perfumes van de la 1 en adelante. */
+       Es la hoja 0; luego van todos juntos (si hay varios) y después cada perfume. */
     const f = T.cuentaFidelidad(grupo, tarjeta.extra);
     const hojaPago = `<div class="tp-hoja tp-hoja--pago" role="group" aria-roledescription="hoja" aria-label="Datos de pago${conTarjeta ? " y tarjeta de fidelidad" : ""}">${T.datosPago(grupo, {
       ...DATOS_PAGO,
@@ -730,13 +733,22 @@
       + '<span class="tp-frascos__num" aria-hidden="true"><i class="ph ph-credit-card"></i></span>'
       + `<span class="tp-frascos__texto" aria-hidden="true"><b>Pagar</b><small>${resumen}</small></span>`
       + '<span class="tp-frascos__barra" aria-hidden="true"></span></button>';
+    const s = varias ? T.sumar(grupo) : null;
+    const hojaTodos = varias ? `<div class="tp-hoja" role="group" aria-roledescription="hoja" aria-label="Todos tus perfumes">${T.todos(grupo, {
+      contacto: whatsapp(`Hola, soy ${grupo[0].client_name}. Tengo una pregunta sobre mis tablas de pagos.`),
+    })}</div>` : "";
+    const estadoTodos = varias && (s.liquidado ? "Pagado" : `Faltan ${T.dinero(s.pendiente)}`);
+    const botonTodos = varias ? `<button class="tp-frascos__boton${s.liquidado ? " is-pagado" : ""}" type="button" data-hoja="1" data-avance="${(s.total > 0 ? Math.min(1, s.abonado / s.total) : 0).toFixed(3)}" aria-label="Todos tus perfumes, ${estadoTodos.toLowerCase()}">`
+      + '<span class="tp-frascos__num" aria-hidden="true"><i class="ph ph-squares-four"></i></span>'
+      + `<span class="tp-frascos__texto" aria-hidden="true"><b>Todos</b><small>${estadoTodos}</small></span>`
+      + '<span class="tp-frascos__barra" aria-hidden="true"></span></button>' : "";
     /* De cuatro en adelante, el índice va compacto (ver .tp-frascos--compacto) */
-    return `<nav class="tp-frascos${grupo.length + 1 > 3 ? " tp-frascos--compacto" : ""}" aria-label="Elige tus datos de pago o un perfume">
-        <div class="tp-frascos__lista">${botonPago}${botones}</div>
+    return `<nav class="tp-frascos${grupo.length + primera > 3 ? " tp-frascos--compacto" : ""}" aria-label="Elige tus datos de pago o un perfume">
+        <div class="tp-frascos__lista">${botonPago}${botonTodos}${botones}</div>
         <p class="tp-frascos__aviso" aria-hidden="true"><i class="ph ph-check" aria-hidden="true"></i><span></span></p>
       </nav>
       ${T.cabecera(T.calcular(grupo[inicial]).liquidado ? "liquidado" : "en-curso")}
-      <div class="tp-carrusel" role="region" aria-roledescription="carrusel" aria-label="Tus perfumes y tus datos de pago"><div class="tp-carrusel__pista">${hojaPago}${hojas}</div></div>
+      <div class="tp-carrusel" role="region" aria-roledescription="carrusel" aria-label="Tus perfumes y tus datos de pago"><div class="tp-carrusel__pista">${hojaPago}${hojaTodos}${hojas}</div></div>
       <p class="tp-oculto" aria-live="polite" data-tp-anuncio></p>`;
   }
 
@@ -927,7 +939,8 @@
      Orden: primero los perfumes que sigue pagando y al final los liquidados. El principal (el
      que se ve al abrir) es el primero en curso, con cualquiera de sus enlaces. Si un perfume se
      acaba de liquidar y todavía no lo ha visto, la página abre en él con su celebración y
-     después pasa sola al principal. */
+     después pasa sola al principal. Si no hay nada que celebrar y son varios perfumes, abre en
+     la hoja que los junta todos. */
   function mostrarTablas(datos) {
     const recibidas = (Array.isArray(datos.grupo) && datos.grupo.length ? datos.grupo : [datos]).filter((plan) => plan && Array.isArray(plan.installments));
     if (!recibidas.length) recibidas.push(datos);
@@ -954,15 +967,19 @@
     escena.innerHTML = carruselHTML(grupo, inicial, tarjeta.activa);
     iniciarResenas();
     const cabecera = escena.querySelector(".tp--cabecera");
-    const tablas = [...escena.querySelectorAll(".tp:not(.tp--cabecera):not(.tp--fidelidad):not(.tp--pago)")];
+    const tablas = [...escena.querySelectorAll(".tp:not(.tp--cabecera):not(.tp--fidelidad):not(.tp--pago):not(.tp--todos)")];
+    const tablaTodos = escena.querySelector(".tp--todos");
+    const abreTodos = varias && !celebra;
     const verTarjeta = iniciarFidelidad(escena.querySelector(".tp-hoja--pago"));
     iniciarCartera(escena.querySelector(".tp-hoja--pago"), { alElegir: (clave) => { if (clave === "sellos") setTimeout(verTarjeta, reducido() ? 0 : 900); } });
-    /* La hoja 0 es la de pago: la de cada perfume es su lugar en el grupo + 1 */
-    const HOJA = (k) => k + 1;
+    /* La hoja 0 es la de pago y, con varios perfumes, la 1 los junta todos */
+    const primera = varias ? 2 : 1;
+    const HOJA = (k) => k + primera;
+    const hojaInicial = abreTodos ? 1 : HOJA(inicial);
     const descargas = tablas.map((tabla, i) => prepararDescarga(tabla, grupo[i]));
     const cliente = grupo[inicial].client_name;
     document.title = `${varias ? "Tablas" : "Tabla"} de pagos de ${cliente} | Sensorial Boutique`;
-    document.body.dataset.tono = tonoDe(grupo[inicial]);
+    document.body.dataset.tono = abreTodos ? "dorado" : tonoDe(grupo[inicial]);
 
     /* Primera vez o abono nuevo en cualquiera de sus tablas: apertura y entrada completas. Si
        no, todo aparece listo. */
@@ -999,40 +1016,52 @@
         relojAviso = setTimeout(() => frascos.classList.remove("is-avisa"), duracion);
       };
       pasar = carrusel(escena.querySelector(".tp-carrusel"), {
-        inicial: HOJA(inicial),
+        inicial: hojaInicial,
         alCambiar(i) {
           if (!pasoAutomatico) tomoElControl = true;
           marcar(i);
           /* El título fijo cambia con un desvanecido: "Tabla de Pagos", "Pago completo", "Datos
              de Pago" o "Tarjeta de Fidelidad" */
           const esPago = i === 0;
-          const k = i - 1;
-          const estado = esPago ? "pago" : T.calcular(grupo[k]).liquidado ? "liquidado" : "en-curso";
+          const esTodos = varias && i === 1;
+          const k = i - primera;
+          const estado = esPago ? "pago" : esTodos ? (enCurso < 0 ? "liquidado" : "en-curso") : T.calcular(grupo[k]).liquidado ? "liquidado" : "en-curso";
           cabecera.dataset.estado = estado;
           cabecera.querySelectorAll("[data-titulo]").forEach((t) => t.toggleAttribute("aria-hidden", t.dataset.titulo !== estado));
-          document.body.dataset.tono = esPago ? "dorado" : tonoDe(grupo[k]);
+          document.body.dataset.tono = esPago || esTodos ? "dorado" : tonoDe(grupo[k]);
           if (esPago) {
             precargarVideo();
             if (!frascos.classList.contains("is-avisa")) anuncio.textContent = "Tu cartera: datos de pago, garantía" + (tarjeta.activa ? " y tarjeta de fidelidad" : "");
+            return;
+          }
+          if (esTodos) {
+            if (!frascos.classList.contains("is-avisa")) anuncio.textContent = "Todos tus perfumes";
             return;
           }
           if (!frascos.classList.contains("is-avisa")) anuncio.textContent = `Perfume ${k + 1} de ${grupo.length}: ${nombreDe(grupo[k])}`;
           setTimeout(descargas[k], 1500);
         },
       });
-      marcar(HOJA(inicial));
+      marcar(hojaInicial);
+      tablaTodos?.addEventListener("click", (evento) => {
+        const perfume = evento.target.closest("[data-ir]");
+        if (!perfume) return;
+        pasar.ir(HOJA(Number(perfume.dataset.ir)));
+        window.scrollTo({ top: 0, behavior: reducido() ? "auto" : "smooth" });
+      });
       botones.forEach((boton, i) => boton.addEventListener("click", () => pasar.ir(i)));
       escena.addEventListener("pointerdown", () => { tomoElControl = true; }, { once: true });
       /* Los otros perfumes ya tienen lista la parte de arriba; su saldo y su tarjeta se animan
          cuando la clienta llega a ellos. Con celebración, el principal se guarda su entrada
          completa para cuando la página pase a él. */
       tablas.forEach((tabla, i) => {
-        if (i !== inicial && !(celebra && i === principal)) T.montar(tabla, { entrada: conAnimacion, inicio: -4000 });
+        if ((abreTodos || i !== inicial) && !(celebra && i === principal)) T.montar(tabla, { entrada: conAnimacion, inicio: -4000 });
       });
+      if (tablaTodos && !abreTodos) T.montar(tablaTodos, { entrada: conAnimacion, inicio: -4000 });
       if (conAnimacion) frascos.classList.add("tp-frascos--espera");
     }
 
-    const tabla = tablas[inicial];
+    const tabla = abreTodos ? tablaTodos : tablas[inicial];
     abrir(() => (cabecera || tabla).querySelector(".tp-cabeza .tp-logo"), () => {
       if (cabecera) T.montar(cabecera, { entrada: conAnimacion, inicio: 450, recibe: conAnimacion });
       T.montar(tabla, { entrada: conAnimacion, inicio: 450, recibe: conAnimacion && !cabecera });

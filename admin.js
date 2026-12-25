@@ -1947,6 +1947,8 @@
       planFields.total.value = TP.calcular(plan).total;
       planFields.count.value = plan.installments.length;
     }
+    planFields.frecuencia.value = frecuenciaDe(state.plan.cuotas);
+    pintarFrecuencia();
     if (junto) planFields.client_name.value = junto.client_name;
     state.plan.perfumeAMano = Boolean(plan?.perfume_id);
     pintarPerfumeLigado(plan?.perfume_id);
@@ -2108,13 +2110,46 @@
     const d = segundo ? (b === "fin" ? ultimo : Math.min(b, ultimo)) : Math.min(a, ultimo);
     return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   }
+  /* ---------- Fechas mensuales ----------
+     El mismo día de cada mes; si el mes es más corto, su último día (31 de enero → 28 o 29 de
+     febrero → 31 de marzo). `dia` es el día original cuando la fecha ya venía recortada. */
+  function mensualidad(iso, pasos, dia = 0) {
+    if (!fechaValida(iso)) return "";
+    const [anio, mes, d] = iso.split("-").map(Number);
+    const fecha = new Date(Date.UTC(anio, mes - 1 + pasos, 1));
+    const [y, m] = [fecha.getUTCFullYear(), fecha.getUTCMonth() + 1];
+    return `${y}-${String(m).padStart(2, "0")}-${String(Math.min(Math.max(d, dia), finDeMes(y, m))).padStart(2, "0")}`;
+  }
+  const esMensual = () => planFields.frecuencia.value === "mes";
+  const fechaPlan = (iso, pasos) => (esMensual() ? mensualidad(iso, pasos) : quincena(iso, pasos));
+  /* La fecha que sigue a la del último pago */
+  function fechaSiguiente() {
+    const fechas = state.plan.cuotas.map((c) => c.due).filter(fechaValida);
+    const ultima = state.plan.cuotas.at(-1)?.due;
+    if (!esMensual() || !fechaValida(ultima)) return quincena(ultima, 1);
+    const [anio, mes, d] = ultima.split("-").map(Number);
+    return mensualidad(ultima, 1, d === finDeMes(anio, mes) ? Math.max(...fechas.map((f) => Number(f.slice(8)))) : 0);
+  }
+  /* La frecuencia no se guarda aparte: se reconoce por las fechas (de un pago al siguiente pasan
+     cerca de 15 días o cerca de un mes) */
+  function frecuenciaDe(cuotas) {
+    const dias = cuotas.slice(1).map((c, i) => (fechaValida(c.due) && fechaValida(cuotas[i].due)
+      ? (Date.parse(c.due) - Date.parse(cuotas[i].due)) / 86400000 : 0)).filter((n) => n > 0);
+    return dias.length && dias.filter((n) => n >= 25).length > dias.length / 2 ? "mes" : "quincena";
+  }
+  function pintarFrecuencia() {
+    $("#plan-count-etiqueta").textContent = esMensual() ? "Meses" : "Pagos";
+    $("#plan-frecuencia-ayuda").textContent = esMensual()
+      ? "Pagos mensuales: escribe la fecha de un pago y las demás se calculan solas, el mismo día de cada mes."
+      : "Pagos quincenales: escribe la fecha de un pago y las demás se calculan solas (15 y fin de mes, o el mismo par de días cada mes).";
+  }
   /* Llena las fechas a partir del pago `desde`: las de después siempre se recalculan (así, si
      cambias una fecha, se recorren las siguientes); las de antes, solo si están vacías */
   function llenarFechas(desde) {
     const base = state.plan.cuotas[desde]?.due;
     if (!fechaValida(base)) return false;
     state.plan.cuotas.forEach((c, i) => {
-      if (i > desde || (i < desde && !fechaValida(c.due))) c.due = quincena(base, i - desde);
+      if (i > desde || (i < desde && !fechaValida(c.due))) c.due = fechaPlan(base, i - desde);
     });
     return true;
   }
@@ -2131,7 +2166,7 @@
     state.plan.cuotas = Array.from({ length: cuantos }, (_, i) => ({
       amount: (i === cuantos - 1 ? total - base * (cuantos - 1) : base) / 100, due: fechas[i] || "",
     }));
-    /* Si ya había una fecha, los pagos nuevos siguen cada quincena */
+    /* Si ya había una fecha, los pagos nuevos siguen cada quincena o cada mes */
     const conFecha = primeraConFecha();
     if (conFecha >= 0) llenarFechas(conFecha);
     mensajePlan();
@@ -2427,7 +2462,7 @@
   $("#plan-form").addEventListener("submit", guardarPlan);
   $("#plan-form").addEventListener("input", (event) => {
     if (!state.plan || event.target.type === "file") return;
-    if (["abono_amount", "abono_date", "abono_note", "total", "count"].includes(event.target.name)) return;
+    if (["abono_amount", "abono_date", "abono_note", "total", "count", "frecuencia"].includes(event.target.name)) return;
     marcarCambio();
     if (event.target.name === "watermark") state.plan.aguaEditada = true;
     if (["client_name", "client_group"].includes(event.target.name)) sugerirJunto();
@@ -2441,7 +2476,7 @@
     if (campo) {
       const i = Number(campo.dataset.i);
       state.plan.cuotas[i][campo.dataset.cuota] = campo.value;
-      /* Una fecha basta: las demás se calculan cada quincena (sin redibujar la lista, para no
+      /* Una fecha basta: las demás se calculan solas (sin redibujar la lista, para no
          perder el campo donde se está escribiendo) */
       if (campo.dataset.cuota === "due" && llenarFechas(i)) {
         $$("#plan-cuotas [data-cuota=due]").forEach((input) => {
@@ -2453,6 +2488,17 @@
     refrescarVista();
   });
   $("#plan-form").addEventListener("change", (event) => {
+    if (event.target.name === "frecuencia") {
+      pintarFrecuencia();
+      /* Con fechas ya escritas, se recorren desde la primera */
+      const conFecha = primeraConFecha();
+      if (conFecha >= 0 && state.plan.cuotas.length > 1) {
+        llenarFechas(conFecha);
+        marcarCambio();
+        pintarCuotas();
+        refrescarVista();
+      }
+    }
     if (event.target.name === "upload_image") elegirFoto("image", event.target);
     if (event.target.name === "upload_silueta") elegirFoto("silueta", event.target);
   });
@@ -2480,8 +2526,8 @@
   });
   $("#plan-add-cuota").addEventListener("click", () => {
     if (state.plan.cuotas.length >= 24) { mensajePlan("El plan admite hasta 24 pagos."); return; }
-    /* El pago nuevo toma la quincena siguiente a la del último */
-    state.plan.cuotas.push({ amount: state.plan.cuotas.at(-1)?.amount || "", due: quincena(state.plan.cuotas.at(-1)?.due, 1) });
+    /* El pago nuevo toma la quincena o el mes siguiente al del último */
+    state.plan.cuotas.push({ amount: state.plan.cuotas.at(-1)?.amount || "", due: fechaSiguiente() });
     marcarCambio();
     pintarCuotas();
     refrescarVista();

@@ -12,7 +12,7 @@
      ------------------------------------------------------------------ */
   const CONFIG = {
     marca: "Sensorial Boutique",
-    whatsapp: "525650569410", // +52 56 5056 9410
+    whatsapp: "527445424972", // +52 744 542 4972
     /* Perfumes de "Más vendidos" (inicio y búsqueda), en orden. Usa el id de cada perfume
        de la lista PERFUMES. Los de ahora son de ejemplo: pon los que más vendes. */
     masVendidos: ["sauvage", "bleu-de-chanel", "oud-for-glory", "eros", "acqua-di-gio", "libre", "1-million", "la-vie-est-belle"],
