@@ -1,5 +1,5 @@
 #!/bin/bash
-# Calcula los renders de las ocho escenas (unas tres o cuatro horas en cuatro núcleos).
+# Calcula los renders de las ocho escenas (unas cuatro o cinco horas en cuatro núcleos).
 # Se puede interrumpir y volver a correr: retoma donde se quedó.   PY=python3 ./render_escenas.sh
 # Con tarjeta gráfica es mucho más rápido y sale a tamaño completo:   TARJETA=1 ./render_escenas.sh
 set -e
@@ -12,8 +12,8 @@ r libro   0-104 5 .75
 r esferas 0-104 4 .75
 r flor    0-102 4 .667
 r liston  0-102 4 .75
-r cartas  0-104 4 .667
-r camion  0-102 4 .75
+r cartas  0-199 4 .667
+r camion  0-199 4 .75
 r arbol   0-149 4 .667
 r arbol   150-316 4 .75
 echo LISTO

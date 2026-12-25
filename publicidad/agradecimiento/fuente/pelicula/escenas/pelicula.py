@@ -1,5 +1,5 @@
-# Arma la película completa cuadro por cuadro: fachada y "Gracias" (0 a 549), nevada (550 a 622), la carta (623 a 1610) y el regreso (1611 a 1799).
-# Esos números son del guion, que va con el reloj de la canción completa; el video se salta 150 cuadros en los testimonios (fachada/reloj.py) y queda de 0 a 1649.
+# Arma la película completa cuadro por cuadro: fachada y "Gracias" (0 a 549), nevada (550 a 622), la carta (623 a 1810) y el regreso (1811 a 1999).
+# Esos números son del guion; el video se salta 150 cuadros en los testimonios (fachada/reloj.py) y queda de 0 a 1849.
 # Uso: python pelicula.py salida/ [desde-hasta] [parte/de]   Se puede interrumpir: retoma los cuadros que falten.
 import sys, os, time, cv2, numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); sys.path.insert(0, f'{AQUI}/../fachada'); cv2.setNumThreads(1)
@@ -11,8 +11,8 @@ def montaje():
     return _M[0]
 def cuadro(i):
     """i es el número de cuadro del guion."""
-    if i < 550 or i > 1610:
-        o = montaje().cuadro(i)
+    if i < 550 or i > 1810:
+        o = montaje().cuadro(i if i < 550 else i-200)            # el regreso va con el reloj de la canción, sin las dos frases repetidas
         if 490 < i < 550: import nevada; o = nevada.encima(o.astype(np.float32), nevada.primeros(i/25))       # los primeros copos caen antes de que se deshaga la palabra
         return o
     if i < 623: import nevada; return nevada.nevada(i)

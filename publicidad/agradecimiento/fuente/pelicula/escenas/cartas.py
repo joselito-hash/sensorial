@@ -1,8 +1,8 @@
-# Escena 13: amanece sobre las nubes; las cartas llegan volando, se cuelgan del listón y el sol sonríe.
+# Escena 13 (8 segundos): amanece sobre las nubes; las cartas llegan volando, le platican al sol, el sol despierta sonriendo y guiña de frente antes de que la cámara se vaya.
 # "Y cuando nos escriben para contarnos que le encantó, la sonrisa es nuestra."
 from piezas import *
 from mathutils import noise
-A = argumentos(); K0, K1 = -1, 106                                                            # cuadro 0 = 44.40 s
+A = argumentos(); K0, K1 = -1, 201                                                            # cuadro 0 = 44.40 s; aquí la canción toca dos veces la misma frase de 4 s
 PULSO = lambda n: .75+25/3*n                                                                   # 44.43 y cada tercio de segundo
 G = random.Random(9)
 # ---- nubes esponjosas ----
@@ -25,8 +25,10 @@ for i, (x, y, z, e, v) in enumerate(((-1.75, .9, -2.35, .95, .05), (1.70, 1.0, -
                                      (-3.6, 5.5, -1.0, 1.9, .04), (3.4, 5.8, -.8, 2.0, -.04), (0, 6.2, -1.9, 2.3, .02), (-5.0, 11, .9, 2.6, .05), (5.4, 11.5, 1.6, 2.7, -.05), (-2.4, 14, -.8, 3.4, .03), (3.0, 15, -.6, 3.6, -.03), (-6.5, 17, 4.6, 2.4, .05), (6.8, 18, 5.6, 2.2, -.05), (-1.30, -2.35, -1.72, .30, .16), (1.45, -2.5, -1.60, .32, -.16))): pon_nube(i, x, y, z, e, v)
 [esconde(o) for o in NB]
 # ---- el sol: amanece dormido, despierta con las cartas y sonríe ----
-RS = .92; ABRE = PULSO(6); S = vacio(name='sol')                                                # todo lo de la cara cuelga de S
+RS = .92; ABRE, GUINO, CIERRA = PULSO(12), PULSO(19)-.6, 18; S = vacio(name='sol')               # todo lo de la cara cuelga de S. Despierta en 101 y guiña de 158 a 180
 def despierta(k, d=0.0, dur=15): return rebote((k-ABRE-d)/dur) if k > ABRE+d else 0.0
+def guino(k): return suave((k-GUINO)/4)-suave((k-GUINO-CIERRA)/6)
+def ladea(k): return (rebote((k-GUINO)/15) if k > GUINO else 0)-suave((k-GUINO-CIERRA)/14)           # inclina la cabeza al guiñar
 ms = mat('sol', '#fff1ea', .9, sheen=.25); nt = ms.node_tree; em = nt.nodes['Principled BSDF']
 l_ = nt.nodes.new('ShaderNodeLayerWeight'); l_.inputs[0].default_value = .5; cr = nt.nodes.new('ShaderNodeValToRGB'); ce = cr.color_ramp.elements; ce[0].position = .05; ce[0].color = srgb('#fff2e9'); ce[1].position = .95; ce[1].color = srgb('#ffb3a6'); nt.links.new(l_.outputs['Facing'], cr.inputs[0])
 tc = nt.nodes.new('ShaderNodeTexCoord'); rub = nt.nodes.new('ShaderNodeValue'); suma = None
@@ -45,16 +47,17 @@ def cinta(P, ancho, nw=9, alto=.045, off=.004):
 def redondo(a, r=.10): return np.sqrt(np.clip(1-(1-np.clip((1-np.abs(a))/r, 0, 1))**2, .0004, 1))    # puntas redondas
 NS = 96; u_ = np.linspace(-1, 1, NS)
 def fsonrisa(k):
-    g = despierta(k); an = math.radians(46+28*g); r = .115+.355*g; cz = -.235+.205*g+.010*math.sin(k*.14); th = u_*an; P = np.c_[r*np.sin(th), cz-r*np.cos(th)*(1-.02*g)]; return cinta(P, (.058+.074*g)*redondo(u_, .24-.16*min(1, max(0, g))))
+    g = despierta(k); g += (.17*suave((k-66)/16)+.05*math.sin((k-66)*.22)*suave((k-66)/16))*(1-suave((k-ABRE)/5))                    # se le va dibujando la sonrisa mientras le cuentan
+    an = math.radians(46+28*g); r = .115+.355*g; cz = -.235+.205*g+.010*math.sin(k*.14); th = u_*an; P = np.c_[r*np.sin(th), cz-r*np.cos(th)*(1-.02*g)]; P[:, 1] += .035*guino(k)*np.clip(u_, 0, 1)**2; return cinta(P, (.058+.074*g)*redondo(u_, .24-.16*min(1, max(0, g))))
 SO = objeto('sonrisa', fsonrisa(80), tejido(NS, 9), 'saten', True, S); anima_malla(SO, fsonrisa, K0-1, K1+1)
-def ojo(cx, d, guino=None):
+def ojo(cx, d):
     n = 48; a = np.linspace(-1, 1, n)
     def f(k):
         c = -1+2*despierta(k, d, 12)                                                             # -1 dormido, 1 contento
-        if guino is not None: c -= 1.55*(suave((k-guino)/4)-suave((k-guino-9)/6))
-        P = np.c_[cx+.135*a, .135+.045*max(0, c)+.115*c*(np.cos(a*PI/2*.96)-.45)]; return cinta(P, .070*redondo(a, .18), alto=.032)
+        w = guino(k) if cx > 0 else 0; c -= 1.55*w
+        P = np.c_[cx+.135*a, .135+.045*max(0, c)+.115*c*(np.cos(a*PI/2*.96)-.45)]; return cinta(P, .070*(1+.10*w)*redondo(a, .18), alto=.032)
     o = objeto('ojo', f(80), tejido(n, 9), 'saten', True, S); anima_malla(o, f, K0-1, K1+1); return o
-OJ = [ojo(-.335, 0), ojo(.335, 1.5, PULSO(10))]
+OJ = [ojo(-.335, 0), ojo(.335, 1.5)]
 # ---- las cartas ----
 def modelo(papel, sello, forro):
     e, q = sobre(papel=papel, sello=sello, forro=forro); fl = vacio(); [setattr(h, 'parent', fl) for h in list(q.children)]; f = funde(fl, 'solapa'); q_ = q; q_.parent = None; bpy.data.objects.remove(q_); c = funde(e, 'cuerpo'); [setattr(o, 'parent', None) for o in (f, c)]; f.location = c.location = (0, 0, -60); return c, f
@@ -74,7 +77,7 @@ for j in range(NR):
         p = bez(ini, ini+Vector((lado*.3, .6, 2.3)), fin+Vector((math.sin(th)*.75, -1.25, math.cos(th)*.75)), fin, w); qf = Quaternion((0, 1, 0), th) @ FRENTE; rq = Quaternion(eje, gi*(1-w)**1.5) @ qf
         if ant is not None and ant.dot(rq) < 0: rq.negate()
         ant = rq.copy(); e.location = p; e.rotation_quaternion = rq; [e.keyframe_insert(d_, frame=k) for d_ in ('location', 'rotation_quaternion')]
-        ab = 2.70*despierta(k, .5+.55*((j*5) % NR), 15)+.10*math.sin(k*.33+j)*(k > ABRE+14); q.rotation_euler = ((.95+.75*math.sin(k*.95+j))*(1-suave((u-.80)/.2))+ab, 0, 0); q.keyframe_insert('rotation_euler', frame=k)
+        ab = 2.70*despierta(k, .5+.55*((j*5) % NR), 15)+.10*math.sin(k*.33+j)*(k > ABRE+14)+2.0*sum(math.exp(-((k-61.5-1.55*j-18.5*m_)/3.4)**2) for m_ in (0, 1))*(1-suave((k-95)/6)); q.rotation_euler = ((.95+.75*math.sin(k*.95+j))*(1-suave((u-.80)/.2))+ab, 0, 0); q.keyframe_insert('rotation_euler', frame=k)
 # las demás vuelan alrededor, por arriba y por abajo de la cara
 VU = [(carta(G.choice((0, 0, 0, 1, 1, 2)), G.uniform(.17, .30)), G.uniform(1.75, 2.9), G.uniform(0, TAU), G.uniform(.75, 1.25)*(1 if j % 5 else -1), (-1)**j*G.uniform(.98, 1.25)-.12, G.uniform(.06, .16), G.uniform(0, TAU), G.uniform(0, 34)) for j in range(26)]
 for (e, q), R, f0, w, h, inc, f1, ret in VU:
@@ -88,10 +91,10 @@ for (e, q), R, f0, w, h, inc, f1, ret in VU:
 # ---- luz de amanecer ----
 cielo('#fde0d8', '#eda3ae', 1.0, luz=(.92, .70, .76, 1), fuerza_luz=.60, z0=-.12, z1=.42); area((5.5, 5.0, 3.6), (0, 1.5, -1), 3, 3, 330, (1, .80, .70)); area((-4.2, -3.8, 5.6), (0, 1.5, -.9), 2.0, 2.0, 300, (1, .96, .94)); area((-7, 6, 6), (0, 9, 0), 4, 4, 640, (1, .93, .93)); punto((0, 1.7, -1.0), 16, (1, .80, .70), .8)
 tr_ = area((-.5, -4.3, .75), (0, 0, -.9), 2.6, .35, 105, (1, .97, .95)); gl = bpy.data.collections.new('liston'); scn.collection.children.link(gl); [gl.objects.link(o) for o in [SO]+OJ]; tr_.light_linking.receiver_collection = gl
-cam = Camara(40, .55)
+cam = Camara(40, .55); CERCA = 3.75
 for k in range(K0-1, K1+2):
-    v = suave5((k-1)/50); D = 3.5+1.5*v+.12*math.sin(k*.05)*v; w = entra((k-78)/21.5, 1.9); z = .24*v; x = .16*math.sin(k*.045)*v; p0, m0 = Vector((x*1.8, -D, z+.05*math.sin(k*.07)*v)), Vector((x*.3, 0, z)); p1, m1 = Vector((.08, .12, -1.98)), Vector((.10, 1.5, -2.02))   # al final se clava en una nube: todo queda blanco
-    p, m_ = p0.lerp(p1, w), m0.lerp(m1, suave((k-76)/20)); cam.en(k, tuple(p), tuple(m_), foco=max(.6, (D-.05)*(1-w)+.85*w), giro=.02*math.sin(k*.05)*v)
-    llave(S, k, loc=(0, .55, -.30-2.45*(1-suave5((k+2)/42))), rot=(-.05+.04*math.sin(k*.07), .035*math.sin(k*.09)*suave((k-ABRE)/20), .05*math.sin(k*.06)), esc=1+.016*math.sin(k*.12)+.05*math.exp(-((k-ABRE-5)/6)**2))
+    v = suave5((k-1)/50); c = suave5((k-136)/22); D = (3.5+1.5*v+.12*math.sin(k*.05)*v-.42*suave5((k-52)/42)*(1-suave5((k-97)/13)))*(1-c)+(CERCA-.006*(k-158))*c; w = entra((k-179)/20.5, 1.9); z = .24*v*(1-c)-.12*c; x = .16*math.sin(k*.045)*v*(1-.6*c)     # se acerca despacito, el sol guiña con la cámara quieta y hasta entonces se clava en una nube: todo queda blanco
+    p0, m0 = Vector((x*1.8, -D, z+.05*math.sin(k*.07)*v)), Vector((x*.3, 0, z)); p1, m1 = Vector((.08, .12, -1.98)), Vector((.10, 1.5, -2.02)); p, m_ = p0.lerp(p1, w), m0.lerp(m1, suave((k-177)/20)); cam.en(k, tuple(p), tuple(m_), foco=max(.6, (D-.05-.24*suave((k-54)/30))*(1-w)+.85*w), giro=.02*math.sin(k*.05)*v)
+    llave(S, k, loc=(0, .55, -.30-2.45*(1-suave5((k+2)/42))), rot=(-.05+.04*math.sin(k*.07), .035*math.sin(k*.09)*suave((k-ABRE)/20)+.105*ladea(k), .05*math.sin(k*.06)), esc=1+.016*math.sin(k*.12)+.05*math.exp(-((k-ABRE-5)/6)**2))
     for o, x0, z0, vel in DERIVA: o.location.x = x0+vel*k/FPS; o.keyframe_insert('location', index=0, frame=k)
 rinde(A, rebotes=(5, 3, 2, 3))

@@ -4,7 +4,8 @@ import sys, os, json, math, numpy as np, soundfile as sf
 from scipy import signal
 from scipy.ndimage import minimum_filter1d
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, f'{AQUI}/../fachada')
-from reloj import vid, JUNTA, QUITA, DURA                                                    # los tiempos de abajo van en segundos de la canción; vid() los pasa a segundos del video
+from reloj import vid, musica, CORTES, OTRA, DURA                                            # los tiempos de abajo van en segundos del guion; vid() los pasa al video y musica() dice qué parte de la canción suena ahí
+MAS = 0.0                                                                                    # el árbol y el regreso están escritos con el reloj de la canción: a esos se les suman las dos frases repetidas
 SR = 44100; T = DURA; N = int(SR*T); COLA = 3*SR; R = np.random.default_rng(2026); PI = np.pi
 
 # ---------- medir volumen (norma BS.1770, con ventanas cortas) ----------
@@ -91,7 +92,7 @@ def viento(dur, vol=((0, 0), (.15, 1), (.85, 1), (1, 0))): n = int(dur*SR); y = 
 # ---------- notas: las campanitas siguen los acordes de la canción (cambian cada dos segundos y dan la vuelta cada doce) ----------
 SEMI = dict(zip('C C# D D# E F F# G G# A A# B'.split(), range(12))); ACORDES = ('A C E G B', 'B F# G# C#', 'E B D# F#', 'E B D# F#', 'D B F# A', 'B D# E F#')
 def notas(t, lo, hi):
-    c = {SEMI[q] for q in ACORDES[int((t+.03-.43)//2) % 6].split()}; return [440*2**((m-69)/12) for m in range(40, 125) if m % 12 in c and lo <= 440*2**((m-69)/12) <= hi]
+    c = {SEMI[q] for q in ACORDES[int((musica(t+MAS)+.03-.43)//2) % 6].split()}; return [440*2**((m-69)/12) for m in range(40, 125) if m % 12 in c and lo <= 440*2**((m-69)/12) <= hi]
 def brillo(t, cuantos=8, dur=.55, lo=1500, hi=4400, sube=True, pan=((0, -.5), (1, .5)), largo=.7, tipo='celesta'):
     """Lluvia de campanitas finas."""
     F = notas(t, lo, hi); y = np.zeros((int((dur+largo*1.7+.1)*SR), 2)); P = ruta(pan, max(2, cuantos))
@@ -104,7 +105,7 @@ AJUSTE = np.array([(0, -1.5), (14, -1), (17.2, -1.5), (17.8, -3), (18.5, -1.5), 
 SECO = np.zeros((N+COLA, 2)); ECO = np.zeros((N+COLA, 2)); EVENTOS = []; CANCION = None
 def pon(t, x, db, eco=.22, nombre='', ancla=0.0):
     """Coloca un sonido en el instante t (ancla = cuánto antes empieza). db = volumen contra el de la canción en ese momento."""
-    v = vid(t); a = nivel(x); L = CANCION(v); g = 10**((L+db+float(np.interp(t, *AJUSTE))-a)/20); i = int(round((v-ancla)*SR)); y = x*g
+    t = t+MAS; v = vid(t); a = nivel(x); L = CANCION(v); g = 10**((L+db+float(np.interp(musica(t), *AJUSTE))-a)/20); i = int(round((v-ancla)*SR)); y = x*g
     if i < 0: y = y[-i:]; i = 0
     m = min(len(y), len(SECO)-i); SECO[i:i+m] += y[:m]; ECO[i:i+m] += y[:m]*eco; EVENTOS.append(dict(t=round(v, 3), dur=round(len(x)/SR, 2), db=db, nombre=nombre))
 X = lambda x: (x/1080*2-1)*.62                                                                # lugar en pantalla -> lugar en el estéreo
@@ -155,21 +156,26 @@ def liston():
     for t, p in ((42.43, -.25), (42.60, .25)): pon(t, junta((seda(.30, ((0, p*.3), (1, p)), sube=.35), 1, 0), (pop(240, 420, .08, p), .32, .05)), -15.5, .25, 'oreja del moño', .05)
     pon(43.43, junta((aire(.16, ((0, 1200), (.7, 3300), (1, 2600)), .5, .7, 1.4, aleteo=(.5, 46)), .7, 0), (pop(210, 330, .10), .8, .12), (campana(notas(43.43, 1400, 2400)[0], 1.1, 'celesta'), .5, .13)), -15, .35, 'se aprieta el moño', .10)
     pon(43.72, seda(1.55, ((0, 0), (.35, -.75), (1, .7)), ((0, 1300), (.5, 3200), (1, 1900)), .55, 1.6), -15.5, .3, 'dibuja la sonrisa', .85)
-def cartas(XL=(0, -.62, .62, -.35, .35, -.8), n0=44.76):
-    pon(45.9, aleteo_papel(3.2, ((0, -.6), (.3, .6), (.6, -.5), (1, .3)), 11, ((0, 1500), (.5, 2300), (1, 1600)), .4, 1.0), -24, .4, 'vuelan cartas', 1.4)
+def cartas():
+    pon(47.0, aleteo_papel(5.4, ((0, -.6), (.25, .6), (.5, -.5), (.75, .4), (1, -.2)), 11, ((0, 1500), (.5, 2300), (1, 1600)), .3, 1.0), -24, .4, 'vuelan cartas', 2.5)
     for j, t in enumerate((44.76, 45.10, 45.43, 45.76, 46.10, 46.43)): p = (0, -.35, .35, -.6, .6, .1)[j]; F = notas(t, 900, 2500); pon(t, junta((hoja_papel(.15, p, 1900+120*j), 1, 0), (pop(300, 520, .07, p), .3, .01)), -14.5, .3, 'carta que llega'); pon(t, campana(F[j % len(F)], .8, 'celesta', p), -21, .55, 'campanita')
-    pon(46.43, junta((aire(.7, ((0, 500), (.35, 1300), (1, 700)), 1.0, .3, 1.6), .5, 0), *[(campana(f, 1.4, 'celesta', q), .8, .07*i) for i, (f, q) in enumerate(zip(notas(46.43, 900, 2500)[:4], (-.3, .1, .3, 0)))]), -16, .55, 'sonríe')
-    pon(46.45, pop(290, 770, .10, -.1), -17.5, .35, 'despierta')
-    for j in range(12): p = .75*math.sin(2.4*j); pon(46.46+.024*j, junta((hoja_papel(.075, p, 2300+95*j), 1, 0), (pop(380+26*j, 690+40*j, .06, p), .30, 0)), -24.5, .3, 'se abre una solapa')
-    pon(47.76, campana(notas(47.76, 2300, 3300)[0], .9, 'cristal', .22), -17, .6, 'guiño'); pon(48.24, aire(1.25, ((0, 380), (.7, 1500), (1, 2600)), 1.15, .74, 2.0), -15, .35, 'entra a la nube', .92)
+    for m in (0, 1):
+        for j in range(12): p = .7*math.sin(2*PI/12*j); pon(46.86+.062*j+.74*m, hoja_papel(.055, p, 2500+90*j), -29, .3, 'una solapa platica')
+    for t, q in ((47.43, -.15), (47.76, .15)): F = notas(t, 900, 1900); pon(t, campana(F[int(q > 0)+1], 1.0, 'celesta', q), -22, .6, 'se va dibujando la sonrisa')
+    pon(48.43, junta((aire(.7, ((0, 500), (.35, 1300), (1, 700)), 1.0, .3, 1.6), .5, 0), *[(campana(f, 1.4, 'celesta', q), .8, .07*i) for i, (f, q) in enumerate(zip(notas(48.43, 900, 2500)[:4], (-.3, .1, .3, 0)))]), -16, .55, 'sonríe')
+    pon(48.45, pop(290, 770, .10, -.1), -17.5, .35, 'despierta')
+    for j in range(12): p = .75*math.sin(2.4*j); pon(48.46+.024*j, junta((hoja_papel(.075, p, 2300+95*j), 1, 0), (pop(380+26*j, 690+40*j, .06, p), .30, 0)), -24.5, .3, 'se abre una solapa')
+    pon(50.36, aire(.95, ((0, 420), (.6, 1150), (1, 640)), 1.1, .6, 2.0), -21, .3, 'se acerca la cámara', .57)
+    F = notas(50.77, 1300, 3300); pon(50.77, junta((campana(F[-1], 1.2, 'cristal', .24), 1, 0), (campana(F[-3], 1.0, 'celesta', .12), .55, .045), (pop(620, 1020, .06, .2), .5, 0)), -13.5, .6, 'guiño'); pon(51.62, pop(540, 760, .05, .2), -25, .35, 'abre el ojo')
+    pon(52.24, aire(1.25, ((0, 380), (.7, 1500), (1, 2600)), 1.15, .74, 2.0), -15, .35, 'entra a la nube', .92)
 def camion():
-    pon(48.6, viento(4.2, ((0, 0), (.2, 1), (.8, 1), (1, 0))), -28, .1, 'viento', .2); pon(49.6, motor(3.1, ((0, 0), (.25, .7), (.55, 1), (.80, .55), (.92, 0), (1, 0)), ((0, 9.5), (.5, 13), (.78, 11), (1, 5)), ((0, -.45), (.5, 0), (1, .05))), -17.5, .12, 'camioncito', 1.2)
-    for t, d, f in ((48.43, -18, 7), (49.43, -17, 10), (49.76, -20, 6), (50.41, -14.5, 15), (51.08, -20, 6)): pon(t, cascabel(f, .08, .1), d, .35, 'cascabeles del camión')
-    for t, d in ((48.79, -20), (49.79, -18), (50.05, -21), (50.80, -15), (51.28, -21)): pon(t, junta((bajo(120, 64, .2), .8, 0), (madera(.9, .05, .8), .5, 0), (granos(.3, 160, (1800, 7000), (.4, 1.6), .1, 1.8, regado=.3), .45, .01), (cascabel(7, .07, .1), .35, .01)), d, .2, 'cae en la nieve')
-    pon(51.14, junta((aire(.72, ((0, 2600), (.35, 1900), (1, 700)), 1.0, .3, 1.5, ((0, -.1), (1, .3))), .7, 0), (granos(.72, 1100, (1400, 7800), (.4, 1.9), .25, 1.4, ((0, -.1), (1, .3)), .35), .8, 0)), -15, .2, 'frena en la nieve', .28)
-    pon(51.46, junta((pop(230, 640, .13), 1, 0), (madera(1.15, -.15, .8), .55, .005), (cascabel(12, .09, -.1), .30, .02)), -12.5, .3, 'se abre la tapa'); pon(51.50, brillo(51.5, 10, .5, 900, 4200, largo=1.0), -16, .55, 'sorpresa')
-    for i, t in enumerate((51.76, 51.84, 51.92)): pon(t, campana(notas(t, 1300, 2700)[i], .9, 'cristal', (-.3, 0, .3)[i]), -18, .55, 'frasquito')
-    pon(52.36, petalos(1.15, ((0, -.1), (.6, .3), (1, 0)), .78, 19, 900), -11.5, .25, 'pétalos hacia el lente', .90)
+    pon(52.6, viento(8.2, ((0, 0), (.12, 1), (.88, 1), (1, 0))), -28, .1, 'viento', .2); pon(53.6, motor(6.2, ((0, 0), (.12, .7), (.28, 1), (.84, .9), (.92, .45), (.965, 0), (1, 0)), ((0, 9.5), (.25, 13), (.84, 12.5), (.92, 9.5), (1, 5)), ((0, -.45), (.25, 0), (1, .05))), -17.5, .12, 'camioncito', 1.2)
+    for t, d, f in ((52.43, -18, 7), (53.43, -17, 10), (53.76, -20, 6), (54.42, -14.5, 15), (55.08, -20, 6), (55.76, -18.5, 8), (56.42, -15, 14), (57.10, -20, 6)): pon(t, cascabel(f, .08, .1), d, .35, 'cascabeles del camión')
+    for t, d in ((52.79, -20), (53.79, -18), (54.05, -21), (54.82, -15), (55.33, -21), (56.10, -18.5), (56.83, -15.5), (57.35, -21)): pon(t, junta((bajo(120, 64, .2), .8, 0), (madera(.9, .05, .8), .5, 0), (granos(.3, 160, (1800, 7000), (.4, 1.6), .1, 1.8, regado=.3), .45, .01), (cascabel(7, .07, .1), .35, .01)), d, .2, 'cae en la nieve')
+    pon(58.02, junta((aire(.72, ((0, 2600), (.35, 1900), (1, 700)), 1.0, .3, 1.5, ((0, -.1), (1, .3))), .7, 0), (granos(.72, 1100, (1400, 7800), (.4, 1.9), .25, 1.4, ((0, -.1), (1, .3)), .35), .8, 0)), -15, .2, 'frena en la nieve', .28)
+    pon(58.45, junta((pop(230, 640, .13), 1, 0), (madera(1.15, -.15, .8), .55, .005), (cascabel(12, .09, -.1), .30, .02)), -12.5, .3, 'se abre la tapa'); pon(58.49, brillo(58.49, 12, .6, 900, 4200, largo=1.1), -15.5, .55, 'sorpresa'); pon(58.52, petalos(1.2, ((0, 0), (.4, -.3), (1, .35)), .12, 15, 700), -18, .3, 'primeros pétalos', .06)
+    for i, t in enumerate((58.75, 58.83, 58.91)): pon(t, campana(notas(t, 1300, 2700)[i], .9, 'cristal', (-.3, 0, .3)[i]), -18, .55, 'frasquito')
+    pon(60.36, petalos(1.15, ((0, -.1), (.6, .3), (1, 0)), .78, 19, 900), -11.5, .25, 'pétalos hacia el lente', .90)
 def arbol():
     pon(52.52, petalos(.95, ((0, 0), (1, .5)), .12, 15, 700), -13, .3, 'se van los pétalos', .10)
     for i in range(6):
@@ -200,17 +206,20 @@ def limita(x, techo=-1.0, antes=.004, suelta=.09):
 def lufs(x):
     p = potencia(x, 400)[int(.2*SR):-int(.2*SR):int(.1*SR)]; L = 10*np.log10(p+1e-12)-.691; q = p[L > -70]; r = 10*np.log10(q.mean())-.691-10; q = p[(L > -70) & (L > r)]; return 10*np.log10(q.mean())-.691
 
-def une(c, antes=.068, cruza=.012):
-    """Quita seis segundos de canción: justo antes del golpe de JUNTA brinca al golpe que suena QUITA segundos después (mismo acorde), con un cruce cortito."""
-    a = int(round((JUNTA-antes)*SR)); q = int(round(QUITA*SR)); n = int(cruza*SR); u = np.linspace(0, 1, n)[:, None]; e = np.sqrt(1-u), np.sqrt(u)
-    return np.r_[c[:a], c[a:a+n]*e[0]+c[a+q:a+q+n]*e[1], c[a+q+n:]]
+def une(c):
+    """Corta y pega la canción donde dice reloj.CORTES: se salta seis segundos en los testimonios y repite una frase en el sol y otra en el camioncito."""
+    o, i = [], 0
+    for sale, entra, cruza in CORTES: a, b, n = int(round(sale*SR)), int(round(entra*SR)), int(cruza*SR); u = np.linspace(0, 1, n)[:, None]; o += [c[i:a], c[a:a+n]*np.sqrt(1-u)+c[b:b+n]*np.sqrt(u)]; i = b+n
+    return np.concatenate(o+[c[i:]])
 
 if __name__ == '__main__':
     c, sr = sf.read(sys.argv[1], always_2d=True); assert sr == SR; c = une(c)[:N]*10**(-1.9/20); k = int(.03*SR); c[-k:] *= np.linspace(1, 0, k)[:, None]                   # la canción baja 1.9 dB para dar lugar a los efectos
     P = potencia(c, 1600); LC = 10*np.log10(P+1e-12)-.691; LC = np.maximum(LC, np.percentile(LC, 20)); CANCION = lambda t: float(LC[int(np.clip(t*SR, 0, N-1))])
     sal = sys.argv[2].rstrip('/'); PARTES = (fachada, gracias, nieve, pueblo, libro, esferas, flor, liston, cartas, camion, arbol, regreso)
     def arma():
-        SECO[:] = 0; ECO[:] = 0; EVENTOS.clear(); [f() for f in PARTES]; e = signal.fftconvolve(ECO, sala_ir(), axes=0)[:len(SECO)]; fx = signal.sosfilt(signal.butter(2, 45, 'high', fs=SR, output='sos'), SECO+e*.9, axis=0); fx[:COLA] += fx[N:N+COLA]; return fx[:N]                # lo que resuena al final entra al principio: el loop no se corta
+        global MAS; SECO[:] = 0; ECO[:] = 0; EVENTOS.clear()
+        for f in PARTES: MAS = 2*OTRA if f in (arbol, regreso) else 0.0; f()
+        e = signal.fftconvolve(ECO, sala_ir(), axes=0)[:len(SECO)]; fx = signal.sosfilt(signal.butter(2, 45, 'high', fs=SR, output='sos'), SECO+e*.9, axis=0); fx[:COLA] += fx[N:N+COLA]; return fx[:N]                # lo que resuena al final entra al principio: el loop no se corta
     fx = arma(); mz, red = limita(c+fx); sf.write(f'{sal}/efectos.wav', fx, SR, subtype='PCM_24'); sf.write(f'{sal}/mezcla.wav', mz, SR, subtype='PCM_24'); json.dump(EVENTOS, open(f'{sal}/eventos.json', 'w'), ensure_ascii=False, indent=0)
     R = np.random.default_rng(2026); AJUSTE[1] *= .5; m = float(np.median(LC)); CANCION = lambda t: m+.35*(float(LC[int(np.clip(t*SR, 0, N-1))])-m)+2; so, _ = limita(arma(), -2.0); sf.write(f'{sal}/solo_efectos.wav', so, SR, subtype='PCM_24')      # para ponerle la canción desde Instagram: mismos efectos, volumen parejo
     print(f'canción {lufs(c):.1f} LUFS pico {pico_real(c):.1f} | efectos {lufs(fx):.1f} LUFS pico {pico_real(fx):.1f} | mezcla {lufs(mz):.1f} LUFS pico {pico_real(mz):.1f} dBTP, freno máx {red:.1f} dB | {len(EVENTOS)} sonidos | solos {lufs(so):.1f} LUFS pico {pico_real(so):.1f}')

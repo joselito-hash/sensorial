@@ -1,4 +1,5 @@
-# Las escenas 3D ya calculadas, con su cielo, su nieve y sus textos. Cada función recibe el cuadro global i (25 por segundo).
+# Las escenas 3D ya calculadas, con su cielo, su nieve y sus textos. Cada función recibe el cuadro i del guion (25 por segundo).
+# El sol y el camioncito duran ocho segundos porque su música suena dos veces; el árbol y el regreso siguen contando con el reloj de la canción, 200 cuadros antes (fachada/reloj.py).
 import numpy as np, cv2, math, functools, os
 import cielo as C, letras as T
 from lona import *
@@ -28,11 +29,11 @@ TXT = dict(
        B('florece', 40.14, ("el regalo es", 116, 318, [39.05, 39.12, 39.24]), ("para ustedes.", 142, 468, [39.42, 39.62]), sombra=JARDIN)],
  liston=[B('liston', 42.16, ("Mientras atamos", 102, 330, [40.52, 40.86]), ("el último nudo,", 122, 464, [41.20, 41.43, 41.76]), color=VERDE, sombra=CLARO),
          B('liston', 44.12, ("imaginamos", 122, 292, [42.43]), ("la sonrisa de quien", 102, 410, [42.76, 42.90, 43.05, 43.16]), ("va a abrir el paquete.", 90, 516, [43.33, 43.42, 43.50, 43.60, 43.74]), color=VERDE, sombra=CLARO)],
- cartas=[B('cuelga', 45.22, ("Y cuando nos", 108, 330, [44.45, 44.60, 44.76]), ("escriben", 126, 466, [45.00]), color=VERDE, sombra=ROSITA),
-         B('cuelga', 46.26, ("para contarnos", 108, 330, [45.42, 45.56]), ("que le encantó,", 118, 466, [45.76, 45.86, 45.96]), color=VERDE, sombra=ROSITA),
-         B('cuelga', 47.64, ("la sonrisa", 152, 330, [46.43, 46.55], ROJO), ("es nuestra.", 162, 498, [46.76, 46.90], ROJO), color=VERDE, sombra=ROSITA)],
- camion=[B('brinca', 49.50, ("A quienes hicieron", 98, 300, [48.45, 48.55, 48.74]), ("su primer pedido,", 106, 428, [48.92, 49.02, 49.12]), color=VERDE, sombra=CLARO),
-         B('brinca', 51.43, ("gracias", 180, 290, [49.74], ROJO), ("por darnos", 100, 408, [50.02, 50.14]), ("la oportunidad", 112, 524, [50.41, 50.52]), ("de sorprenderlos.", 106, 638, [50.68, 50.80]), color=VERDE, sombra=CLARO)],
+ cartas=[B('cuelga', 45.92, ("Y cuando nos", 108, 330, [44.45, 44.60, 44.76]), ("escriben", 126, 466, [45.00]), color=VERDE, sombra=ROSITA),
+         B('cuelga', 47.88, ("para contarnos", 108, 330, [46.18, 46.30]), ("que le encantó,", 118, 466, [46.43, 46.55, 46.67]), color=VERDE, sombra=ROSITA),
+         B('cuelga', 50.32, ("la sonrisa", 152, 330, [48.14, 48.27], ROJO), ("es nuestra.", 162, 498, [48.43, 48.60], ROJO), color=VERDE, sombra=ROSITA)],
+ camion=[B('brinca', 54.76, ("A quienes hicieron", 98, 300, [52.45, 52.55, 52.74]), ("su primer pedido,", 106, 428, [52.92, 53.02, 53.12]), color=VERDE, sombra=CLARO),
+         B('brinca', 58.24, ("gracias", 180, 290, [55.07], ROJO), ("por darnos", 100, 408, [55.40, 55.50]), ("la oportunidad", 112, 524, [55.73, 55.84]), ("de sorprenderlos.", 106, 638, [56.07, 56.20]), color=VERDE, sombra=CLARO)],
  arbol=[B('crece', 55.10, ("A quienes volvieron", 94, 300, [52.76, 52.88, 53.02]), ("y nos", 104, 420, [53.43, 53.52]), ("recomendaron,", 124, 550, [53.76]), sombra=SALA),
         B('crece', 58.12, ("gracias", 184, 278, [55.43]), ("por hablar tan bonito", 90, 412, [55.76, 55.87, 56.00, 56.10]), ("de nosotros.", 134, 544, [56.43, 56.52]), sombra=SALA),
         B('brilla', 60.16, ("Gracias por", 104, 276, [58.43, 58.58]), ("ser parte de", 104, 390, [58.76, 58.88, 59.0]), ("nuestra historia.", 114, 506, [59.12, 59.35]), sombra=SALA),
@@ -106,24 +107,25 @@ def liston_(i):
     if k < 6: textos('flor', out, t)                # el texto anterior termina de irse encima del cambio
     return textos('liston', out, t)
 def cartas(i):
-    k = i-1110; t = i/FPS; out = base('cartas', max(0, min(104, k)), 0)
+    k = i-1110; t = i/FPS; out = base('cartas', max(0, min(199, k)), 0)
     if k < 4: out = mezcla(base('liston', min(102, i-1010), .5), out, suave((k+4)/8))
     if k < 6: textos('liston', out, t)
     return textos('cartas', out, t)
 def camion(i):
-    k = i-1210; t = i/FPS; out = base('camion', max(0, min(102, k)), 0); bl = np.float32([250, 240, 239])
-    if k < 0: out = mezcla(base('cartas', min(104, i-1110), 0), np.broadcast_to(bl, (H, W, 3)).astype(np.float32), suave((k+7)/6))
+    k = i-1310; t = i/FPS; out = base('camion', max(0, min(199, k)), 0); bl = np.float32([250, 240, 239])
+    if k < 0: out = mezcla(base('cartas', min(199, i-1110), 0), np.broadcast_to(bl, (H, W, 3)).astype(np.float32), suave((k+7)/6))
     else: out += (bl-out)*(1-suave((k+.5)/8))
-    q = suave((k-14)/26); out = aclara(out, .92*(1-q)+.58*q*(1-suave((k-76)/10)), 900)
+    q = suave((k-14)/26); out = aclara(out, .92*(1-q)+.58*q*(1-suave((k-146)/12)), 900)
     return textos('camion', out, t)
 _logo = {}
 def logo():
     if not _logo: a = cv2.cvtColor(cv2.imread(f'{AQUI}/../fachada/capa_logo.png', cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA).astype(np.float32); ys, xs = np.nonzero(a[..., 3] > 0); _logo[0] = a[ys.min()-4:ys.max()+5, xs.min()-4:xs.max()+5]
     return _logo[0]
 def arbol(i, texto=True):
+    """Aquí i va con el reloj de la canción: el cuadro del guion menos 200."""
     k = i-1310; t = i/FPS; f = k if k < 292 else 292+24*(1-math.exp(-(k-292)/24.)); a = int(f); out = base('arbol', max(0, min(316, a)), .9)
     if f-a > .02 and a < 316: out = mezcla(out, base('arbol', a+1, .9), f-a)
-    if k < 4: out = mezcla(cv2.warpAffine(base('camion', 98, 0), np.float32([[1, 0, 0], [0, 1, 42*(k+2)]]), (W, H), borderMode=cv2.BORDER_REFLECT_101), out, suave((k+2)/6))      # el 98 es el último sin el pétalo blanco pegado al lente; sigue cayendo mientras se funde
+    if k < 4: out = mezcla(cv2.warpAffine(base('camion', 198, 0), np.float32([[1, 0, 0], [0, 1, 42*(k+2)]]), (W, H), borderMode=cv2.BORDER_REFLECT_101), out, suave((k+2)/6))      # el 198 es el último sin el pétalo blanco pegado al lente; sigue cayendo mientras se funde
     if k > 98: z = 1-.042*suave((k-98)/34); out = cv2.warpAffine(out, np.float32([[1, 0, 0], [0, z, H*(1-z)]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101)      # la toma baja un poco (4 % solo a lo alto, no se nota) para que el arco no toque los textos ni el logotipo; arriba se completa con más tapiz
     out = oscurece(out, (.64-.20*suave((k-140)/30))*suave((k-6)/14), 880, (70, 5, 12) if k > 60 else (30, 10, 12))
     if 92 < k < 136: m = (.62*suave((k-94)/9)*(1-suave((k-120)/14))*np.exp(-((np.arange(H)-505)/120.)**2))[:, None, None].astype(np.float32); out += (np.float32([84, 8, 15])-out)*m      # el arco blanco pasa justo detrás del último renglón
@@ -135,10 +137,10 @@ def firma(out, t):
     if u <= 0: return
     l = logo(); e = T.res(u, 1.5, .62); an = 470*(1.22-.22*e); z = an/l.shape[1]; op = suave(u/.3); cx, cy = 540, 440
     M = np.float32([[z, 0, cx-an/2], [0, z, cy-l.shape[0]*z/2]]); q = np.clip(cv2.warpAffine(cv2.GaussianBlur(l, (0, 0), max(.01, .32/z)), M, (W, H), flags=cv2.INTER_LINEAR), 0, 255)*op; s = cv2.GaussianBlur(q[..., 3], (0, 0), 14)[..., None]/255*.75; out += (np.float32([64, 4, 10])-out)*np.minimum(s, .6); out *= 1-q[..., 3:]/255; out += q[..., :3]
-ESC = dict(pueblo=pueblo, libro=libro, esferas=esferas, flor=flor, liston=liston_, cartas=cartas, camion=camion, arbol=arbol)
+ESC = dict(pueblo=pueblo, libro=libro, esferas=esferas, flor=flor, liston=liston_, cartas=cartas, camion=camion, arbol=lambda i: arbol(i-200))
 def cuadro(i):
-    """Cuadro global 585 a 1610."""
-    for ini, nom in ((1309, 'arbol'), (1203, 'camion'), (1106, 'cartas'), (1009, 'liston'), (908, 'flor'), (809, 'esferas'), (710, 'libro'), (585, 'pueblo')):
+    """Cuadros 585 a 1810 del guion."""
+    for ini, nom in ((1509, 'arbol'), (1303, 'camion'), (1106, 'cartas'), (1009, 'liston'), (908, 'flor'), (809, 'esferas'), (710, 'libro'), (585, 'pueblo')):
         if i >= ini: return ESC[nom](i)
 if __name__ == '__main__':
     import sys, time
