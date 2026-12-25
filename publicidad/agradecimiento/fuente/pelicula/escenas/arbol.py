@@ -14,11 +14,12 @@ mat('pino', '#2f6e50', .7); RA = [rama_pino(1.3, 30+i, .42) for i in range(4)]; 
 mat('hondo', '#0f2f24', .9)
 for i, (z, L, el) in enumerate(zip(ALT, LAR, ELE)):
     ej = vacio((0, 0, z), name=f'nivel{i}'); NIV.append(ej); nb = 17-2*i
-    torno([(0, -.32), (L*.46, -.20), (L*.30, .30), (0, .62)], 'hondo', seg=24, padre=ej)
+    torno([(0, -.32), (L*.46, -.20), (L*.30, .28), (0, .62 if i == 5 else .34)], 'hondo', seg=24, padre=ej)
     for r_, (dz, fl, de) in enumerate(((0, 1.0, 0), (.17, .90, 7), (.36, .74, 16))):
         for j in range(nb):
             a = TAU*(j+.33*r_)/nb+G.uniform(-.10, .10); o = copia(RA[(j+r_) % 4], (0, 0, dz), (G.uniform(-.5, .5), 0, a), .01, ej); RAM.append((o, i, a, math.radians(el+de+G.uniform(-4, 4)), L*fl/1.3*G.uniform(.92, 1.08), GOLPE(i)+r_*1.4+G.uniform(0, 1.2)))
-for j in range(7): a = TAU*j/7; o = copia(RA[j % 4], (0, 0, .42), (0, 0, a), .01, NIV[5]); RAM.append((o, 5, a, math.radians(58), .30, GOLPE(5)+3))
+for i in range(6):                                                                               # cada nivel lleva su copete, para que el árbol se vea completo aunque le falten niveles
+    for j in range(7): a = TAU*j/7+.4*(i % 2); o = copia(RA[(i+j) % 4], (0, 0, .42 if i == 5 else .30), (0, 0, a), .01, NIV[i]); RAM.append((o, i, a, math.radians(58 if i == 5 else (66 if j % 2 else 44)), .30 if i == 5 else .40-.02*i, GOLPE(i)+3-(i < 5)*2))
 [esconde(a) for a in RA]; TR = torno([(.115, 0), (.10, 1.5), (.05, 3.9), (0, 4.0)], 'madera', seg=16); cil(0, 0, 0, .34, .26, 'lacar', .05, 40); cil(0, 0, .20, .36, .07, 'laca', .02, 40)
 # ---- adornos: esferas, rosas, perfumes y foquitos ----
 AD = []; MB = [brillo(f'foq{j}', '#ffbe78', 11) for j in range(3)]; FOC = []; RO = [Rosa(22, 5+i, 13, 15) for i in range(2)]
@@ -101,10 +102,10 @@ for i_, (o, na) in enumerate(RE):
     for k in [K0-1]+list(range(max(K0, int(na)-1), int(na)+26)): llave(o, k, esc=max(.0005, rebote((k-na)/20)) if k > na else .0005)
 cam = Camara(40, .75); CAMP = {}
 for k in range(K0-1, K1+2):
-    h = alza(k); t = k/FPS; TR.scale.z = h/TOPE; TR.keyframe_insert('scale', frame=k)
+    h = alza(k); t = k/FPS; TR.scale.z = max(.1, alza(k-5)-.34)/TOPE; TR.keyframe_insert('scale', frame=k)
     ola_ = lambda i: sum(h*math.exp(-max(0, k-b-i*1.1)/8)*math.sin(max(0, k-b-i*1.1)*.60) for b, h in ((150.9, .035), (200.75, .070), (249.6, .045)))
     for i, e in enumerate(NIV): na = GOLPE(i); q_ = rebote((k-na)/22) if k > na else 0; imp = sum(.035*math.exp(-(k-GOLPE(j))/7)*math.cos((k-GOLPE(j))*.55) for j in range(i+1, 6) if k > GOLPE(j))-ola_(i); llave(e, k, loc=(0, 0, ALT[i]*(.70+.30*q_)), rot=(0, 0, -.9*(1-q_)+.012*math.sin(t*1.3+i*.6)), esc=tuple(q*max(.001, suave((k-na+1)/7)) for q in (1+imp*.6, 1+imp*.6, 1-imp)))
-    for o, i, j in FOC: na = GOLPE(i); on = suave((k-na-6)/6); prende(o, k, on*(.55+.45*math.cos(TAU*(t-.03)/1.0*.5+j*TAU/3))*(1+.9*math.exp(-max(0, k-151)/14)*(k > 151)))
+    for o, i, j in FOC: na = GOLPE(i); o.hide_render = k < na+7; o.keyframe_insert('hide_render', frame=k); on = suave((k-na-6)/6); prende(o, k, on*(.55+.45*math.cos(TAU*(t-.03)/1.0*.5+j*TAU/3))*(1+.9*math.exp(-max(0, k-151)/14)*(k > 151)))
     q_ = rebote((k-GOLPE(5)-6)/22) if k > GOLPE(5)+6 else 0; llave(ES, k, loc=(0, 0, TOPE+.18+.0*k), rot=(0, 0, 1.6*(1-q_)+.10*math.sin(t*1.1)), esc=max(.001, 1.15*q_)); on = (suave((k-150)/3)*(1+1.4*math.exp(-max(0, k-152)/9))); prende(est2, k, on); LE.data.energy = 42*on; LE.data.keyframe_insert('energy', frame=k)
     for j, l in enumerate(LA): l.data.energy = 15*suave((k-GOLPE(j*2)-8)/12); l.data.keyframe_insert('energy', frame=k)
     aa = -PI*.95+1.02*(k-62)/FPS; s = max(0, math.sin((k-.75)/25*PI))**6*.05+sum(h*4*u*(1-u) for b, h in ((200.75, .5), (249.6, .3)) for u in [(k-b)/11] if 0 < u < 1); llave(ce, k, loc=(RC*math.cos(aa), RC*math.sin(aa), .04 if k > 40 else -9), rot=(0, 0, aa+PI/2)); llave(cu, k, loc=(0, 0, s)); anda(LL, RG, k, RC*aa/.27, s)
