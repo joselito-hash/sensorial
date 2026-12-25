@@ -124,6 +124,7 @@ def arbol(i, texto=True):
     k = i-1310; t = i/FPS; f = k if k < 292 else 292+24*(1-math.exp(-(k-292)/24.)); a = int(f); out = base('arbol', max(0, min(316, a)), .9)
     if f-a > .02 and a < 316: out = mezcla(out, base('arbol', a+1, .9), f-a)
     if k < 4: out = mezcla(cv2.warpAffine(base('camion', 98, 0), np.float32([[1, 0, 0], [0, 1, 42*(k+2)]]), (W, H), borderMode=cv2.BORDER_REFLECT_101), out, suave((k+2)/6))      # el 98 es el último sin el pétalo blanco pegado al lente; sigue cayendo mientras se funde
+    if k > 98: z = 1-.042*suave((k-98)/34); out = cv2.warpAffine(out, np.float32([[1, 0, 0], [0, z, H*(1-z)]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101)      # la toma baja un poco (4 % solo a lo alto, no se nota) para que el arco no toque los textos ni el logotipo; arriba se completa con más tapiz
     out = oscurece(out, (.64-.20*suave((k-140)/30))*suave((k-6)/14), 880, (70, 5, 12) if k > 60 else (30, 10, 12))
     if 92 < k < 136: m = (.62*suave((k-94)/9)*(1-suave((k-120)/14))*np.exp(-((np.arange(H)-505)/120.)**2))[:, None, None].astype(np.float32); out += (np.float32([84, 8, 15])-out)*m      # el arco blanco pasa justo detrás del último renglón
     if texto: textos('arbol', out, t); firma(out, t)
