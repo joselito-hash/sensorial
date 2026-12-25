@@ -63,14 +63,14 @@ def cola(L, w, lado, n=30, k=9, cae=1.0, seed=0, vuelo=.20, pellizco=.22):
     P = np.c_[x, y, z]; T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); A = np.cross(T, np.array([0, 1.0, 0])); A /= np.linalg.norm(A, axis=1, keepdims=True); B = np.cross(T, A)
     V = P[:, None]+A[:, None]*(v[None, :, None]*W[:, None, None]/2)+B[:, None]*((.06*w*np.sin(v[None]*2.4+5*t[:, None]+seed)*t[:, None]+.05*w*np.cos(v[None]*PI*2.5)*(1-np.clip(t*4, 0, 1))[:, None])[..., None]); V[-1] += T[-1]*((np.abs(v)-1)*w*.42)[:, None]; V[-2] += T[-2]*((np.abs(v)-1)*w*.20)[:, None]; return V.reshape(-1, 3)
 def tejido(n, k): return [(i*k+j, i*k+j+1, (i+1)*k+j+1, (i+1)*k+j) for i in range(n-1) for j in range(k-1)]
-def mono(padre=None, esc=1.0, m='saten', loc=(0, 0, 0), rot=(0, 0, 0), colas=(1.0, .9), seed=0, sube=.30, dobles=False):
-    """Moño completo. Mide unas 2 unidades de ancho con esc=1."""
+def mono(padre=None, esc=1.0, m='saten', loc=(0, 0, 0), rot=(0, 0, 0), colas=(1.0, .9), seed=0, sube=.30, dobles=False, vuelo=0.0):
+    """Moño completo. Mide unas 2 unidades de ancho con esc=1; vuelo inclina las colas hacia adelante para que no se metan en lo que tienen atrás."""
     e = vacio(loc, padre, 'mono', rot, esc)
     for l in (-1, 1):
         if dobles: objeto('oreja', lazo(.78, .26, .50, sube+.42, lado=l, seed=seed+5+l), tejido(34, 13), m, True, e).location = (0, .10, .02)
         objeto('oreja', lazo(1.0, .30, .62, sube, lado=l, seed=seed+l), tejido(34, 13), m, True, e)
     for l, c in zip((-1, 1), colas):
-        if c: objeto('cola', cola(1.35*c, .42, l, seed=seed+2*l), tejido(30, 9), m, True, e).location = (0, .03, -.02)
+        if c: o = objeto('cola', cola(1.35*c, .42, l, seed=seed+2*l), tejido(30, 9), m, True, e); o.location = (0, .03, -.02); o.rotation_euler = (vuelo, 0, 0)
     th = np.linspace(0, TAU, 25); ph = np.linspace(-1, 1, 13); A, B = np.meshgrid(th, ph, indexing='ij'); r = .17*(1-.30*B**2+.035*np.cos(B*9)); rejilla(np.cos(A)*r*1.05, np.sin(A)*r*.95-.02, B*.17*(1-.05*np.cos(A)), m, padre=e, name='nudo'); return e
 
 # ---------- cajas y frascos ----------

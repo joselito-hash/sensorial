@@ -60,6 +60,12 @@ def cercanos(t):
     if f <= 0: return np.zeros((H, W), np.float32)
     for q in t+(np.arange(8)+.5-4)/8*.020: y = BP[:, 1]-sube_cartel(q)*BK+200*(q-T0); m = m+copia_puntos(BP[:, 0]+26*np.sin(1.7*q+BR), y, BR, np.full(NB, f))/8
     return m
+r3 = np.random.default_rng(5); NQ = 64; QC = r3.random(NQ)**1.6; QX = r3.uniform(-20, W+20, NQ); QT = 19.75+2.6*r3.random(NQ)**.8; QF = r3.random(NQ)*6.283
+def primeros(t):
+    """Los primeros copos: caen sueltos frente al agradecimiento y avisan que va a nevar."""
+    m = 0
+    for q in t+(np.arange(4)+.5-2)/4*.020: y = -14+(150+330*QC)*np.maximum(q-QT, 0)-(.82+.60*QC)*sube_cartel(q); ok = q > QT; m = m+copia_puntos((QX+(14+22*QC)*np.sin(1.5*q+QF))[ok], y[ok], (1.7+4.4*QC)[ok], np.full(ok.sum(), .88))/4
+    return m
 def noche(t):
     """Cuánto ha anochecido cada punto (0 rojo, 1 noche): un degradado de más de una pantalla de alto que sube despacio, con orilla de nube."""
     u = np.clip((t-T0-.04)/(24.84-T0-.04), 0, 1); u = .72*u+.28*sv(u); a = 1.03-2.72*u; y = (np.arange(H)+.5)/H; n = NU[int(np.clip(sube_cartel(t)*.55, 0, H-1)):][:H]
@@ -82,7 +88,7 @@ def nevada(i):
     out = pantalla8(L, .35*float(sv((t-23.4)/.8)))
     # ---- el cartel rojo se va hacia arriba y se apaga con la luz
     if float(w.min()) < .999:
-        rojo = _car.ver(t-A.SPRAY, (540, 960+c, 1.0), texto=False, quieto=_car.base, polvo=False, barrido=v*.5) if c < 1300 else np.broadcast_to(A.ROJO, (H, W, 3)); out = rojo*(1-w)+out*w+VINO*(4*w*(1-w))
+        rojo = _car.ver(t-A.SPRAY, (540, 960+c, 1.0), texto=False, quieto=_car.borla(_car.base, t-A.SPRAY), polvo=False, barrido=v*.5) if c < 1300 else np.broadcast_to(A.ROJO, (H, W, 3)); out = rojo*(1-w)+out*w+VINO*(4*w*(1-w))
     m = 0; ix = np.nonzero(TA >= t)[0]                                                       # lo que falta por soltarse sigue pegado al cartel
     if len(ix):
         fijo = ix[ix < len(B.TG)]; l = B.pinta(PG[fijo]-[0, c], RG[fijo]); sol = cv2.warpAffine(B.MASCARA, np.float32([[.5, 0, 0], [0, .5, -c]]), (W, H), flags=cv2.INTER_AREA); dens = np.clip(cv2.GaussianBlur(l, (0, 0), 2.4)/1.5, 0, 1); m = np.maximum(1-np.exp(-1.25*l), sol*sv((dens-.25)/.6)*.985)
@@ -101,7 +107,7 @@ def nevada(i):
             tq = t+q/FPS*.5; x, y, rd, z = C.copos(cam_k(tq), tq); y = y+falta(tq)*np.clip(4.5/np.maximum(z, .7), .35, 1.5); o1 = z > 4.5; o2 = (z > .7) & (z <= 4.5)
             lejos = lejos+copia_puntos(x[o1], y[o1], rd[o1], np.full(o1.sum(), .78*f))/4; cerca = cerca+copia_puntos(x[o2], y[o2], rd[o2], np.full(o2.sum(), .78*.62*f))/4
         encima(out, lejos); encima(out, cerca)
-    encima(out, semillas(t)); encima(out, polvo(t)); encima(out, cercanos(t))
+    encima(out, semillas(t)); encima(out, polvo(t)); encima(out, cercanos(t)); encima(out, primeros(t))
     if t > 24.4:
         from escenas import TXT
         for b in TXT['pueblo']: b.pon(out, t)

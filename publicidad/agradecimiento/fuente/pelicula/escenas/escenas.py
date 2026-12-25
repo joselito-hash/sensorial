@@ -7,7 +7,7 @@ PRUEBA = dict(pueblo='pu', libro='lb', esferas='te', flor='tf', cartas='tt', cam
 R3D = os.environ.get('RENDERS_3D', f'{AQUI}/r')                                                # carpeta con los renders de las escenas
 def rend(esc, k):
     p = f'{R3D}/{esc}/{k:04d}.exr'
-    if os.path.exists(p) or esc not in PRUEBA: return lee_exr(p)
+    if os.path.exists(p) or esc not in PRUEBA or os.environ.get('SOLO_FINAL'): return lee_exr(p)
     import glob; q = {int(f[-7:-4]): f for f in glob.glob(f'{AQUI}/ver/{PRUEBA[esc]}_???.png')}
     if not q: raise FileNotFoundError(f'Falta {p}: hay que correr render_escenas.sh')
     f = q[min(q, key=lambda j: abs(j-k))]; a = cv2.imread(f, cv2.IMREAD_UNCHANGED).astype(np.float32)/255; al = a[..., 3:]; a = a[..., 2::-1]; a = np.where(a <= .04045, a/12.92, ((a+.055)/1.055)**2.4).astype(np.float32); return np.concatenate([a*al, al], -1) if al.shape[2] else a
@@ -90,8 +90,14 @@ def esferas(i):
         if k < 5 and i-710 <= 104: out = mezcla(base('libro', i-710), out, suave((k+1)/5))     # la luna de papel se vuelve esfera
     m = (.55*suave((k-2)/10)*(1-suave((k-86)/9))*suave((np.arange(H)-1060)/240) if False else .50*suave((k-2)/10)*(1-suave((k-86)/9))); g = np.clip((np.arange(H)-1080)/260, 0, 1); g = (m*g*g*(3-2*g))[:, None, None].astype(np.float32); out += (np.float32([7, 24, 19])-out)*g
     return textos('esferas', out, t)
+def alisa(o, cx, cy, rx, ry):
+    """Borra una rayita oscura del botón: la rellena con el color que tiene a los lados."""
+    y0, y1, x0, x1 = cy-ry-20, cy+ry+20, cx-150, cx+150; z = o[y0:y1, x0:x1].astype(np.float32); c = cv2.GaussianBlur(cv2.morphologyEx(z, cv2.MORPH_CLOSE, np.ones((1, 39), np.uint8)), (0, 0), 2.2)
+    Y, X = np.mgrid[y0:y1, x0:x1]; m = np.clip((1.25-np.hypot((X-cx)/rx, (Y-cy)/ry))/.35, 0, 1); f = np.clip((c-z)[..., 0]/max(1e-6, float(z[..., 0].max()))/.030, 0, 1); f = cv2.GaussianBlur(cv2.dilate(f.astype(np.float32), np.ones((5, 5))), (0, 0), 1.6)
+    o = o.copy(); o[y0:y1, x0:x1] = z+(c-z)*(m*f)[..., None]; return o
 def flor(i):
     k = i-909; t = i/FPS; out = base('flor', max(0, min(101, k)))
+    if 9 < k < 31: out = alisa(out, int(np.interp(k, [11, 13, 15, 17, 19], [303, 286, 274, 265, 260])), 1308, 27, 62)
     if k < 2: out = mezcla(base('esferas', min(104, i-810)), out, suave((k+1.5)/3.5))
     return textos('flor', oscurece(out, .66*suave((k-14)/14)*(1-suave((k-90)/8)), 800), t)
 def liston_(i):

@@ -23,7 +23,7 @@ for j in range(7): a = TAU*j/7; o = copia(RA[j % 4], (0, 0, .42), (0, 0, a), .01
 # ---- adornos: esferas, rosas, perfumes y foquitos ----
 AD = []; MB = [brillo(f'foq{j}', '#ffbe78', 11) for j in range(3)]; FOC = []; RO = [Rosa(22, 5+i, 13, 15) for i in range(2)]
 MR = (petalo_mat('p_roja', '#3d0208', '#a30a19', '#d8182c', '#e0202a'), petalo_mat('p_blanca', '#e8b7b4', '#f6e4e0', '#fbf4f1', '#ffd9cf', .5, '#ffffff', .3), petalo_mat('p_rosada', '#c4616c', '#e99fa8', '#f6cdd0', '#ff9a9a', .5, '#ffffff', .3)); MRO = [RO[i % 2].objeto(np.clip(.25+.7*RO[i % 2].F, 0, 1), m, name=f'flor{i}') for i, m in enumerate(MR)]
-FLA = flacon(); mono(FLA, .20, 'laca', (0, -.17, .80), (-.12, 0, 0), colas=(.85, .8), seed=8); cinta([(0, 0, 1.28), (.02, 0, 1.45), (0, 0, 1.62)], .06, W=(1, 0, 0), padre=FLA); funde(FLA)
+FLA = flacon(); mono(FLA, .20, 'laca', (0, -.17, .80), (-.12, 0, 0), colas=(.85, .8), seed=8, vuelo=-.86); cinta([(0, 0, 1.28), (.02, 0, 1.45), (0, 0, 1.62)], .06, W=(1, 0, 0), padre=FLA); funde(FLA)
 BOL = {}
 for m in ('lacar', 'laca', 'lacap', 'cromo'): e = vacio(); esfera((0, 0, 0), 1, m, seg=40, padre=e); cil(0, 0, .95, .20, .20, 'cromo', .02, 20, e); funde(e); BOL[m] = e
 def donde(i, a, fr, dz=0.0):

@@ -146,7 +146,7 @@ def esferas():
     pon(36.30, aire(.85, ((0, 1500), (.7, 800), (1, 300)), 1.0, .72, 2.0), -14.5, .25, 'entra a la rosa', .60)
 def flor():
     for i, t in enumerate((36.43, 37.44, 38.43, 39.42)): F = notas(t, 560, 1700); pon(t, petalos(1.0+.1*i, ((0, -.35), (1, .35)) if i % 2 else ((0, .35), (1, -.35)), .24), -15, .3, 'se abren pétalos', .10); pon(t, bajo(92, 50, .34), -17, .1, 'cuerpo'); pon(t, junta(*[(campana(f, 1.4, 'celesta', q*.4), .75, .062*j) for j, (f, q) in enumerate(zip(F[i % 2:i % 2+3], (-1, 0, 1)))]), -20, .6, 'florece')
-    pon(39.46, brillo(39.46, 8, .5, 900, 3800, largo=1.2, tipo='cristal'), -17.5, .6, 'sale el perfume'); pon(39.92, campana(notas(39.92, 2300, 3300)[0], 1.1, 'cristal', .1), -20, .6, 'tapón de cristal')
+    pon(39.50, brillo(39.50, 8, .5, 900, 3800, largo=1.2, tipo='cristal'), -17.5, .6, 'sale el perfume'); pon(39.92, campana(notas(39.92, 2300, 3300)[0], 1.1, 'cristal', .1), -20, .6, 'tapón de cristal')
     pon(40.33, seda(.80, ((0, .9), (.6, .1), (1, -.8))), -12.5, .25, 'el listón cruza', .55)
 def liston():
     pon(41.08, seda(1.05, ((0, .9), (.55, .5), (1, -.1)), sube=.62), -14, .25, 'primer listón', .66); pon(41.42, granos(.16, 90, (2200, 7200), (.4, 1.2), .2, 1.4, regado=.2), -20, .2, 'se ajusta'); pon(41.76, seda(1.05, ((0, -.9), (.55, -.4), (1, 0)), sube=.62), -14, .25, 'segundo listón', .66); pon(42.10, granos(.16, 90, (2200, 7200), (.4, 1.2), .2, 1.4, regado=.2), -20, .2, 'se ajusta')

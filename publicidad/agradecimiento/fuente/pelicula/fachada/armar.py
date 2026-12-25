@@ -23,6 +23,7 @@ ABRE = {4: .37, 7: .70, 9: 1.04, 12: 1.37, 15: 1.70, 18: 2.04, 21: 2.70, 22: 6.7
 CIERRA = {24: 65.46, **{n: g-.18 for n, g in zip((23, 22, 21, 18, 15, 12, 9, 7, 4), (66.40, 66.75, 66.93, 67.07, 67.24, 67.40, 67.74, 67.93, 68.39))}}   # el portazo y cada cierre caen en un golpe
 SPRAY = 16.72                                                                                 # primer disparo; el segundo va B.GAP después
 LINEAS = [18.70, 19.04, 19.37]; LOGO = 19.70                                                  # entra el agradecimiento
+NIEVA = 22.0                                                                                  # empieza a nevar (sigue nevada.py)
 DESHACE = 22.43                                                                               # las letras empiezan a volverse nieve
 SALE = 64.42                                                                                  # la cámara empieza a regresar
 PX = (386.6, 1247.3, .2841)                                                                   # dónde cae el cartel rojo dentro de la puerta (px de la fachada)
@@ -42,8 +43,14 @@ QUIETA = bool(os.environ.get('SIN_DERIVA'))
 CORTES = f'{round((ENTRA+.76)*FPS)},{round((SALE+.10)*FPS)}'                                        # cambios de escena para las paletas del GIF: entra y sale del cuarto rojo
 def ease(u, a=.82):
     u = min(1.0, max(0.0, u))**a; return u*u*u*(u*(6*u-15)+10)
+def respira(t):
+    """Dentro del cuarto rojo la cámara nunca se detiene: se acerca un poquito mientras llega el disparo y después se va alejando despacio hasta que empieza a nevar."""
+    if QUIETA or not 15.5 < t < NIEVA: return 1.0
+    q = (NIEVA-t)/3.7; return 1+.045*suave((t-15.5)/1.5)*(1-suave((t-17)/.6))+(.0185*q+.0265*q*q)*suave((t-17.55)/.95)
 def camara(t):
-    t %= T; est = TODO; t0 = 0.0
+    t %= T; x, y, s = _ruta(t); return x, y, s*respira(t)
+def _ruta(t):
+    est = TODO; t0 = 0.0
     for seg in RUTA:
         fin = seg[0]; q = min(t, fin)
         if seg[1] == 'fija':
@@ -218,7 +225,14 @@ class Cartel:
             if 0 < k < 24:
                 a = a*(1-s.F_PER)+capa(f'{AQUI}/../../perilla/p{k:02d}.webp')*s.F_PER
                 a = cv2.warpAffine(a, cv2.getRotationMatrix2D(s.PIV, -K.golpe(k/FPS), 1), (N0, N0), flags=cv2.INTER_CUBIC)
-        return np.clip(a, 0, 255)
+        return np.clip(s.borla(a, t), 0, 255)
+    PB, LB = (1058., 936.), 300.                                                              # de dónde cuelga la borla y cuánto mide (px del atomizador)
+    def borla(s, a, t):
+        """La borla se mece al compás de la canción después de cada disparo; la punta va un poquito atrasada."""
+        if t <= .02: return a
+        x0, y0 = 880, 936; X, Y = np.meshgrid(np.arange(x0, 1236, dtype=np.float32), np.arange(y0, N0, dtype=np.float32)); dx, dy = X-s.PB[0], Y-s.PB[1]; u = t-.13*np.hypot(dx, dy)/s.LB; g = 0
+        for p in (0.0, B.GAP): q = np.maximum(u-p-.02, 0); g = g+.125*(.26+.74*np.exp(-q/1.3))*np.sin(2*np.pi*q)
+        g = g*np.clip(dy/46, 0, 1)**1.5; c, n = np.cos(g), np.sin(g); a = a.copy(); a[y0:, x0:1236] = cv2.remap(a, (s.PB[0]+dx*c+dy*n).astype(np.float32), (s.PB[1]-dx*n+dy*c).astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT); return np.clip(a, 0, 255)
     def ver(s, t, cam, texto=True, quieto=None, fondo=None, polvo=True, barrido=0):
         """El cartel en el instante t (desde el primer disparo) visto por la cámara (cx, cy, z) en px del cartel."""
         cx, cy, z = cam; out = np.empty((H, W, 3), np.float32); out[:] = ROJO if fondo is None else fondo

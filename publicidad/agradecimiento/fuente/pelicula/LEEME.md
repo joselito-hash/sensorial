@@ -14,7 +14,9 @@ No se guarda aquí porque este repositorio es público y la canción tiene derec
 - Los testimonios están en `TESTIMONIOS`, en `fachada/fachada.py`. Hay que volver a calcular la fachada con `render_fachada.sh`.
 
 ## Cambiar una escena
-Cada escena tiene su archivo en `escenas/`: `pueblo`, `libro`, `esferas`, `flor`, `liston`, `cartas`, `camion` y `arbol`. Después de cambiarla, borra su carpeta en `escenas/r/` y corre `render_escenas.sh`. Todas juntas tardan unas tres horas.
+Cada escena tiene su archivo en `escenas/`: `pueblo`, `libro`, `esferas`, `flor`, `liston`, `cartas`, `camion` y `arbol`. Después de cambiarla, borra su carpeta en `escenas/r/` y corre `render_escenas.sh`. Todas juntas tardan unas tres horas en cuatro núcleos.
+
+En una computadora con tarjeta gráfica se puede correr `TARJETA=1 ./render_escenas.sh` para que la use. Esa opción todavía no se ha probado con una tarjeta real.
 
 ## Qué hace cada carpeta
 - `fachada/`: la tienda, las ventanas, el perfume y "Gracias". Sus renders ya vienen en `fin/`. También usa las imágenes del perfume que están en `../calendario/ola`, `../perilla` y `../atomizador.png`, así que no hay que borrarlas.

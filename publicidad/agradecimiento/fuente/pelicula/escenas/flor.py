@@ -19,7 +19,7 @@ def flacon():
     torno(fino(P), 'vidrio', seg=18*12, mod=gaj, padre=e); torno(fino([(0, .05), (.19, .05), (.285, .085), (.375, .17), (.420, .29), (.418, .40), (.405, .455)])+[(0, .455)], mat('nectar', (1, .52, .48, 1), 0, trans=1, ior=1.33, emis='#ff2430', fuerza=.09), seg=96, padre=e)
     torno([(.10, .80), (.165, .80), (.180, .815), (.180, .835), (.165, .85), (.165, .865), (.185, .88), (.185, .915), (.16, .93), (0, .93)], 'cromo', seg=64, padre=e); [esfera((.183*math.cos(a), .183*math.sin(a), .8575), .0125, 'cromo', seg=8, padre=e) for a in np.linspace(0, TAU, 40, endpoint=False)]
     torno([(0, .92), (.055, .92), (.06, .955), (.13, 1.03), (.165, 1.13), (.13, 1.23), (.06, 1.29), (0, 1.30)], 'vidrio', seg=10, suave=False, padre=e); return e
-fl = flacon(); mo = mono(fl, .20, 'laca', (0, -.17, .80), (-.12, 0, 0), colas=(.85, .8), seed=8); LF = punto((0, .10, .55), 0, (1, .72, .58), .16); LF.visible_glossy = False; LF.visible_transmission = False
+fl = flacon(); mo = mono(fl, .20, 'laca', (0, -.17, .80), (-.12, 0, 0), colas=(.85, .8), seed=8, vuelo=-.86); LF = punto((0, .10, .55), 0, (1, .72, .58), .16); LF.visible_glossy = False; LF.visible_transmission = False
 HEROE = list(raiz.all_objects)
 # ---- el jardín: rosas blancas y rosadas, hojas, ramas de pino con nieve y lucecitas ----
 g = random.Random(4); BL = petalo_mat('p_blanca', '#e8b7b4', '#f6e4e0', '#fbf4f1', '#ffd9cf', .5, '#ffffff', .30, '#ffffff'); RS = petalo_mat('p_rosada', '#c4616c', '#e99fa8', '#f6cdd0', '#ff9a9a', .5, '#ffffff', .30, '#fbe6e6')

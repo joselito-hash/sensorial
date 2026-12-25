@@ -1,6 +1,7 @@
 #!/bin/bash
 # Calcula los renders de las ocho escenas (unas tres o cuatro horas en cuatro núcleos).
 # Se puede interrumpir y volver a correr: retoma donde se quedó.   PY=python3 ./render_escenas.sh
+# Con tarjeta gráfica es mucho más rápido:   TARJETA=1 ./render_escenas.sh
 set -e
 cd "$(dirname "$0")"; PY=${PY:-python3}; export PYTHONUNBUFFERED=1
 r(){ mkdir -p r/$1; "$PY" $1.py r/$1/%04d --k $2 --spp $3 --esc $4 --faltantes 2>&1 | grep --line-buffered -E "CUADRO|Error" | sed "s/^/$1 /" || true; }
@@ -14,5 +15,5 @@ r liston  0-102 4 .75
 r cartas  0-104 4 .667
 r camion  0-102 4 .75
 r arbol   0-149 4 .667
-r arbol 150-316 4 .75
+r arbol   150-316 4 .75
 echo LISTO

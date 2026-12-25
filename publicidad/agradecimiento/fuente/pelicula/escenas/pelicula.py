@@ -8,7 +8,10 @@ def montaje():
     if not _M: _M.append(A.Montaje(E.arbol))
     return _M[0]
 def cuadro(i):
-    if i < 550 or i > 1610: return montaje().cuadro(i)
+    if i < 550 or i > 1610:
+        o = montaje().cuadro(i)
+        if 490 < i < 550: import nevada; o = nevada.encima(o.astype(np.float32), nevada.primeros(i/25))       # los primeros copos caen antes de que se deshaga la palabra
+        return o
     if i < 623: import nevada; return nevada.nevada(i)
     return E.cuadro(i)
 if __name__ == '__main__':

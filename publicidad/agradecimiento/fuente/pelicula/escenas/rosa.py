@@ -81,10 +81,10 @@ def rama_pino(L, seed, n_=1.0):
 def fondo_luces(ancho, y, x=0, z=0, fuerza=1.0):
     im = bpy.data.images.load(f'{AQUI}/bokeh_noche.png'); mb = luz_mat('bokeh', (1, 1, 1, 1), fuerza); nt = mb.node_tree; tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = im; nt.links.new(tx.outputs[0], [n for n in nt.nodes if n.type == 'EMISSION'][0].inputs[0]); bw, bh = ancho, ancho*1800/4096
     fo = objeto('fondo', [(-bw/2, 0, -bh/2), (bw/2, 0, -bh/2), (bw/2, 0, bh/2), (-bw/2, 0, bh/2)], [(0, 1, 2, 3)], mb, uv=[(0, 0), (1, 0), (1, 1), (0, 1)]); fo.location = (x, y, z); fo.visible_diffuse = False; fo.visible_shadow = False; return fo
-def flacon(color=(1, .52, .48, 1), luz='#ff2430', name='nectar', seg=1):
+def flacon(color=(1, .52, .48, 1), luz='#ff2430', name='nectar', seg=1, brilla=.09):
     """El perfume de la casa: vidrio acanalado, primo del atomizador, con tapón de cristal."""
     e = vacio(name='flacon'); gaj = lambda t, z: 1-.045*abs(math.sin(t*9)); P = [(.02, 0), (.20, 0), (.30, .035), (.40, .13), (.455, .27), (.455, .42), (.40, .56), (.29, .67), (.17, .74), (.125, .79), (.125, .86), (0, .86)]
     def fino(P, n=7): P = np.array(P); t = np.linspace(0, len(P)-1, (len(P)-1)*n+1); i = np.clip(t.astype(int), 0, len(P)-2); u = (t-i)[:, None]; q = np.pad(P, ((1, 1), (0, 0)), 'edge'); a, b, c, d = q[i], q[i+1], q[i+2], q[i+3]; r = .5*(2*b+(c-a)*u+(2*a-5*b+4*c-d)*u**2+(-a+3*b-3*c+d)*u**3); r[:, 0] = np.maximum(r[:, 0], 0); return [tuple(v) for v in r]
-    torno(fino(P), 'vidrio', seg=18*12, mod=gaj, padre=e); torno(fino([(0, .05), (.19, .05), (.285, .085), (.375, .17), (.420, .29), (.418, .40), (.405, .455)])+[(0, .455)], mat(name, color, 0, trans=1, ior=1.33, emis=luz, fuerza=.09), seg=96, padre=e)
+    torno(fino(P), 'vidrio', seg=18*12, mod=gaj, padre=e); torno(fino([(0, .05), (.19, .05), (.285, .085), (.375, .17), (.420, .29), (.418, .40), (.405, .455)])+[(0, .455)], mat(name, color, 0, trans=1, ior=1.33, emis=luz, fuerza=brilla), seg=96, padre=e)
     torno([(.10, .80), (.165, .80), (.180, .815), (.180, .835), (.165, .85), (.165, .865), (.185, .88), (.185, .915), (.16, .93), (0, .93)], 'cromo', seg=64, padre=e); [esfera((.183*math.cos(a), .183*math.sin(a), .8575), .0125, 'cromo', seg=8, padre=e) for a in np.linspace(0, TAU, 40, endpoint=False)]
     torno([(0, .92), (.055, .92), (.06, .955), (.13, 1.03), (.165, 1.13), (.13, 1.23), (.06, 1.29), (0, 1.30)], 'vidrio', seg=10, suave=False, padre=e); return e

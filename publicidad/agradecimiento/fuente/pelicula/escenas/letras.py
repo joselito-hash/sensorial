@@ -28,7 +28,7 @@ AZAR = np.random.default_rng(5).random((97, 4))
 def nieve(u, j, a):
     v = u+.10; s = 1 if j % 2 else -1
     if v <= -.40: return None
-    if v < 0: q = -v/.40; return (.22*s*math.sin(2.6*q+a[0]*2)*q, -.92*q**1.6, 22*s*math.sin(2.2*q)*q, 1, 1, suave((1-q)/.50), .35, 1)
+    if v < 0: q = -v/.40; return (.22*s*math.sin(2.6*q+a[0]*2)*q, -.56*q**1.6, 22*s*math.sin(2.2*q)*q, 1, 1, suave((1-q)/.50), .35, 1)
     b = math.exp(-9*v)*math.sin(15*v); return (0, .035*b, 0, 1+.07*b, 1-.10*b, 1, 0, 1)
 def libro(u, j, a):
     e = res(u+.09, 2.3, .42)
@@ -37,7 +37,7 @@ def libro(u, j, a):
 def cuelga(u, j, a):
     t = u+.11
     if t <= 0: return None
-    e = res(t, 1.9, .55); g = (12+3*a[0])*math.exp(-2.6*t)*math.cos(2*PI*1.15*t); return (0, -(1-e)*1.35, g, 1, 1, suave(t/.12), 1.02, 1)
+    e = res(t, 1.9, .55); g = (12+3*a[0])*math.exp(-2.6*t)*math.cos(2*PI*1.15*t); return (0, -(1-e)*.72, g, 1, 1, suave(t/.12), 1.02, 1)
 def florece(u, j, a):
     t = u+.12
     if t <= 0: return None
@@ -65,7 +65,7 @@ PASO = dict(nieve=.022, libro=.016, cuelga=.022, florece=.022, liston=.024, brin
 class Bloque:
     """Renglones centrados que entran palabra por palabra en los golpes de la música y se van juntos en `sale`."""
     def __init__(s, modo, sale, renglones, color=CREMA, sombra=(np.float32([6, 26, 21]), .62, 16, 7), dur=.26, giro=0.0, hacia=-1):
-        s.modo, s.sale, s.dur, s.sombra, s.hacia = modo, sale, dur, sombra, hacia; s.L = []; s.y0 = 1e9; s.y1 = 0; s.t0 = 1e9
+        s.modo, s.sale, s.dur, s.sombra, s.hacia = modo, sale, dur, sombra, hacia; s.L = []; s.ren = [tuple(r[:4])+(r[4] if len(r) > 4 else color,) for r in renglones]; s.y0 = 1e9; s.y1 = 0; s.t0 = 1e9
         for r in renglones:
             txt, px, y, golpes = r[:4]; col = r[4] if len(r) > 4 else color; an = ancho(txt, px); x0 = W/2-an/2; f = fuente(px); w = 0; j = 0
             if an > W-116: print('OJO, renglón ancho:', txt, round(an))

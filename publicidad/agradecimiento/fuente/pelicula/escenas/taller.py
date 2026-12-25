@@ -232,6 +232,21 @@ def limpia_lineal():
 def argumentos():
     ap = argparse.ArgumentParser(); ap.add_argument('salida'); ap.add_argument('--k', default='0'); ap.add_argument('--esc', type=float, default=.8); ap.add_argument('--spp', type=int, default=8); ap.add_argument('--faltantes', action='store_true'); ap.add_argument('--png', action='store_true'); ap.add_argument('--sinborroso', action='store_true'); ap.add_argument('--fondo', action='store_true'); ap.add_argument('--camara', default=''); ap.add_argument('--rebotes', type=int, default=0)
     A = ap.parse_args(sys.argv[1:]); A.salida = os.path.abspath(A.salida); os.makedirs(os.path.dirname(A.salida), exist_ok=True); return A
+def tarjeta():
+    """Con TARJETA=1 calcula en la tarjeta gráfica, si la hay; si no, en el procesador."""
+    if os.environ.get('TARJETA'):
+        try:
+            pr = bpy.context.preferences.addons['cycles'].preferences
+            for tipo in ('OPTIX', 'CUDA', 'HIP', 'METAL', 'ONEAPI'):
+                try: pr.compute_device_type = tipo
+                except TypeError: continue
+                pr.get_devices(); hay = [d for d in pr.devices if d.type == tipo]
+                if hay:
+                    for d in pr.devices: d.use = d.type == tipo
+                    print('tarjeta gráfica:', ', '.join(d.name for d in hay), flush=True); return 'GPU'
+        except Exception as x: print('no se pudo usar la tarjeta gráfica:', x, flush=True)
+        print('sin tarjeta gráfica: se usa el procesador', flush=True)
+    return 'CPU'
 def rinde(A, rebotes=(5, 2, 2, 4), borroso=.5, sinfondo=False, pases=(), antes=None):
     """Render de los cuadros pedidos (--k 0-111:2 o 3,9)."""
     if os.environ.get('ANTES'): exec(os.environ['ANTES'], globals())
@@ -247,7 +262,7 @@ def rinde(A, rebotes=(5, 2, 2, 4), borroso=.5, sinfondo=False, pases=(), antes=N
         json.dump(T, open(A.camara, 'w')); print('camara', len(T), flush=True); return
     if A.faltantes: ks = [k for k in ks if not os.path.exists(ruta(k))]
     r = scn.render; r.engine = 'CYCLES'; r.resolution_x = round(1080*A.esc/2)*2; r.resolution_y = round(1920*A.esc/2)*2; r.resolution_percentage = 100; r.use_persistent_data = True; r.film_transparent = sinfondo; r.filter_size = 1.3; r.fps = FPS
-    c = scn.cycles; c.device = 'CPU'; c.samples = A.spp; c.use_adaptive_sampling = bool(os.environ.get('ADAPTA')); c.adaptive_threshold = float(os.environ.get('ADAPTA') or .1); c.adaptive_min_samples = 3; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_quality = os.environ.get('CALIDAD', 'HIGH'); c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'FAST'
+    c = scn.cycles; c.device = tarjeta(); c.samples = A.spp; c.use_adaptive_sampling = bool(os.environ.get('ADAPTA')); c.adaptive_threshold = float(os.environ.get('ADAPTA') or .1); c.adaptive_min_samples = 3; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_quality = os.environ.get('CALIDAD', 'HIGH'); c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'FAST'
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces = rebotes; c.transparent_max_bounces = 6; c.caustics_reflective = False; c.caustics_refractive = False; c.sample_clamp_indirect = 3; c.sample_clamp_direct = 12; c.blur_glossy = 1.0; c.use_light_tree = True; c.seed = 7
     if borroso and not A.sinborroso: r.use_motion_blur = True; r.motion_blur_shutter = borroso
     v = scn.view_settings; v.view_transform = 'Standard'; v.look = 'None'; f = r.image_settings
