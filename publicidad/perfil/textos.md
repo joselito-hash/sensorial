@@ -17,8 +17,8 @@ Sensorial Boutique | Perfumes
 ## Descripción de la cuenta en Instagram
 
 ```
-Perfumes de diseñador, árabes y de nicho
-Dinos a qué te gusta oler y te ayudamos a elegir
+Perfumes árabes, de diseñador y de nicho
+Entrega personal en Acapulco y envíos nacionales
 Hasta 5 pagos quincenales
 Pide por WhatsApp ↓
 ```
@@ -26,7 +26,17 @@ Pide por WhatsApp ↓
 ## Descripción de la cuenta en TikTok
 
 ```
-Perfumes de diseñador y árabes. Te ayudamos a elegir. WhatsApp 56 5056 9410
+Perfumes con entrega personal en Acapulco y envío nacional
+WhatsApp 5650569410
+```
+
+## Descripción de la cuenta en TikTok, sin el número
+Para cuando el perfil ya tenga el enlace de WhatsApp.
+
+```
+Perfumes árabes y de diseñador
+Entrega personal en Acapulco
+Envíos nacionales
 ```
 
 ## Enlace de WhatsApp
@@ -60,7 +70,13 @@ Que pasen estos días con la gente que más quieren. ¡Feliz Navidad!
 ## Video en TikTok
 
 ```
-Le escribimos una carta de Navidad a quienes nos compraron este año. Súbele al volumen. ¿Te tocó perfume? Cuéntanos cuál. #perfumes #perfumesmexico #perfumesarabes #feliznavidad #regalosdenavidad
+Una carta de Navidad para quienes nos compraron este año. Gracias por confiar en nosotros.
+
+¿Apenas nos conoces? Somos Sensorial Boutique. Tenemos perfumes árabes, de diseñador y de nicho, con entregas personales en Acapulco y envíos nacionales. Escríbenos por WhatsApp al 56 5056 9410 y te ayudamos a elegir.
+
+¿Te regalaron perfume esta Navidad? Cuéntanos cuál.
+
+#perfumes #perfumesarabes #perfumesmexico #acapulco #feliznavidad
 ```
 
 ## Banner 1, el de "Dinos y te damos opciones"
@@ -74,7 +90,7 @@ Si no sabes qué perfume pedir, mándanos mensaje. Cuéntanos cuál ya te gusta 
 Se publica después.
 
 ```
-Somos Sensorial Boutique. Vendemos perfumes de diseñador, árabes y de nicho, con hasta 5 pagos quincenales. El catálogo está en el enlace del perfil.
+Somos Sensorial Boutique. Vendemos perfumes de diseñador, árabes y de nicho, con hasta 5 pagos quincenales. Hacemos entregas personales en Acapulco y envíos nacionales. El catálogo está en el enlace del perfil.
 ```
 
 ## Banner 3, el de "¿A qué quieres oler?"

@@ -25,7 +25,7 @@ En "Editar perfil" toca "Añadir fondo" y sube `fondo.jpg`. Al recortar, deja el
 
 ## Antes de publicar
 - Los textos dicen "Hasta 5 pagos quincenales". Si no aplica para todos los perfumes, hay que quitarlo.
-- No dicen que los perfumes son originales ni que hay envíos a todo México, porque esos datos no están confirmados.
+- No dicen que los perfumes son originales, porque ese dato no está confirmado.
 
 ## Cambiar un texto o un dibujo
 Los programas están en `fuente/`. Los textos para copiar están en `textos.py` y las frases del banner en la última línea de `banner.py`. El logo navideño está en `navidad.py`. Después se corre `python3 exportar.py` y vuelve a sacar todo en unos segundos.

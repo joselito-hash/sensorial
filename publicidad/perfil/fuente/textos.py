@@ -4,14 +4,15 @@ ETIQ = '#perfumes #perfumesmexico #perfumesarabes #feliznavidad #regalosdenavida
 T = [
  ('Nombre de usuario', 'para las dos apps', 24, 'sensorialboutique'),
  ('Nombre', 'para las dos apps', 30, 'Sensorial Boutique | Perfumes'),
- ('Descripción de la cuenta en Instagram', '', 150, 'Perfumes de diseñador, árabes y de nicho\nDinos a qué te gusta oler y te ayudamos a elegir\nHasta 5 pagos quincenales\nPide por WhatsApp ↓'),
- ('Descripción de la cuenta en TikTok', '', 80, 'Perfumes de diseñador y árabes. Te ayudamos a elegir. WhatsApp 56 5056 9410'),
+ ('Descripción de la cuenta en Instagram', '', 150, 'Perfumes árabes, de diseñador y de nicho\nEntrega personal en Acapulco y envíos nacionales\nHasta 5 pagos quincenales\nPide por WhatsApp ↓'),
+ ('Descripción de la cuenta en TikTok', '', 80, 'Perfumes con entrega personal en Acapulco y envío nacional\nWhatsApp 5650569410'),
+ ('Descripción de la cuenta en TikTok, sin el número', 'para cuando el perfil ya tenga el enlace de WhatsApp', 80, 'Perfumes árabes y de diseñador\nEntrega personal en Acapulco\nEnvíos nacionales'),
  ('Enlace de WhatsApp', 'título: Pide por WhatsApp', 0, 'https://wa.me/525650569410'),
  ('Enlace de la página', 'título: Ver el catálogo', 0, 'https://sensorial-azure.vercel.app/'),
  ('Video en Instagram', '', 2200, 'Les escribimos una carta de Navidad. Súbanle al volumen.\n\nA quienes nos compraron por primera vez, a quienes volvieron y a quienes nos recomendaron: gracias por confiar en nosotros. Sus mensajes nos alegraron más de un día.\n\nQue pasen estos días con la gente que más quieren. ¡Feliz Navidad!\n\n¿Les tocó perfume esta Navidad? Cuéntennos cuál.\n\n'+ETIQ),
- ('Video en TikTok', '', 2200, 'Le escribimos una carta de Navidad a quienes nos compraron este año. Súbele al volumen. ¿Te tocó perfume? Cuéntanos cuál. '+ETIQ),
+ ('Video en TikTok', '', 2200, 'Una carta de Navidad para quienes nos compraron este año. Gracias por confiar en nosotros.\n\n¿Apenas nos conoces? Somos Sensorial Boutique. Tenemos perfumes árabes, de diseñador y de nicho, con entregas personales en Acapulco y envíos nacionales. Escríbenos por WhatsApp al 56 5056 9410 y te ayudamos a elegir.\n\n¿Te regalaron perfume esta Navidad? Cuéntanos cuál.\n\n#perfumes #perfumesarabes #perfumesmexico #acapulco #feliznavidad'),
  ('Banner 1, el de "Dinos y te damos opciones"', 'se publica primero', 2200, 'Si no sabes qué perfume pedir, mándanos mensaje. Cuéntanos cuál ya te gusta o a qué quieres oler, dulce, fresco o intenso, y te ayudamos a elegir. El WhatsApp está en nuestro perfil.'),
- ('Banner 2, el del logo', 'se publica después', 2200, 'Somos Sensorial Boutique. Vendemos perfumes de diseñador, árabes y de nicho, con hasta 5 pagos quincenales. El catálogo está en el enlace del perfil.'),
+ ('Banner 2, el del logo', 'se publica después', 2200, 'Somos Sensorial Boutique. Vendemos perfumes de diseñador, árabes y de nicho, con hasta 5 pagos quincenales. Hacemos entregas personales en Acapulco y envíos nacionales. El catálogo está en el enlace del perfil.'),
  ('Banner 3, el de "¿A qué quieres oler?"', 'se publica al final', 2200, '¿Dulce, fresco, floral o amaderado? Escríbelo en los comentarios y te recomendamos un perfume.'),
 ]
 def revisa():
