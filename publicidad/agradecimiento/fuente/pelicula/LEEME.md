@@ -1,0 +1,27 @@
+# Gracias, la carta de Navidad
+
+Video de 72 segundos que se repite sin corte. Empieza en la tienda con sus ventanas, sigue con "Gracias", y después una carta recorre ocho escenas en 3D hasta el árbol. Todo está modelado con Blender y va al ritmo de la canción.
+
+## La canción
+No se guarda aquí porque este repositorio es público y la canción tiene derechos de autor. Por eso `gracias-carta.mp4` trae solo los sonidos de movimiento. Para sacar la versión con canción se corre `./exportar.sh cancion.mp3`.
+
+## Cambiar un texto de la carta
+1. En `escenas/escenas.py` busca `TXT`. Cada renglón trae el texto, su tamaño, su altura y el segundo en que entra cada palabra.
+2. Corre `escenas/exportar.sh cancion.mp3`.
+
+## Cambiar "Gracias" o los testimonios
+- El texto de "Gracias" está en `fachada/capas.html`. Después corre `node capas.cjs`.
+- Los testimonios están en `TESTIMONIOS`, en `fachada/fachada.py`. Hay que volver a calcular la fachada con `render_fachada.sh`.
+
+## Cambiar una escena
+Cada escena tiene su archivo en `escenas/`: `pueblo`, `libro`, `esferas`, `flor`, `liston`, `cartas`, `camion` y `arbol`. Después de cambiarla, borra su carpeta en `escenas/r/` y corre `render_escenas.sh`. Todas juntas tardan unas tres horas.
+
+## Qué hace cada carpeta
+- `fachada/`: la tienda, las ventanas, el perfume y "Gracias". Sus renders ya vienen en `fin/`. También usa las imágenes del perfume que están en `../calendario/ola`, `../perilla` y `../atomizador.png`, así que no hay que borrarlas.
+- `escenas/`: las escenas en 3D, las letras animadas, la nevada y el montaje (`pelicula.py`).
+- `sonido/`: los sonidos de movimiento. Ninguno está grabado, todos se fabrican en `sonidos.py`.
+
+## Qué se necesita
+Python con `bpy==5.2.6 numpy scipy pillow opencv-python-headless OpenEXR soundfile fonttools`, además de `ffmpeg` y Node con Playwright.
+
+Letra: Sensorial Redonda, una versión con puntas más suaves de Gabriela (The Gabriela Project Authors), con licencia SIL Open Font License 1.1. La licencia completa está en `fachada/letra-LICENCIA-OFL.txt`.
