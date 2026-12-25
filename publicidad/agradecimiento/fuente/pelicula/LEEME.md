@@ -22,7 +22,7 @@ El árbol y el regreso a la tienda están escritos con el reloj de la canción, 
 ## Cambiar una escena
 Cada escena tiene su archivo en `escenas/`: `pueblo`, `libro`, `esferas`, `flor`, `liston`, `cartas`, `camion` y `arbol`. Después de cambiarla, borra su carpeta en `escenas/r/` y corre `render_escenas.sh`. Todas juntas tardan unas cuatro o cinco horas en cuatro núcleos.
 
-En una computadora con tarjeta NVIDIA conviene correr `TARJETA=1 ./render_escenas.sh`: usa la tarjeta y calcula todo a tamaño completo. Con una RTX 5060 de laptop, en Windows, el árbol salió a unos 2.4 segundos por cuadro; sin tarjeta tarda más de 12 y sale más chico. En Windows, el script se corre desde Git Bash con `PYTHONUTF8=1`.
+En una computadora con tarjeta NVIDIA conviene correr `TARJETA=1 ./render_escenas.sh`: usa la tarjeta y calcula todo a tamaño completo. Con una RTX 5060 de laptop, en Windows, cada cuadro sale en unos 2 o 3 segundos; sin tarjeta tarda más de 12 y sale más chico. El sol y el camioncito de la versión actual se calcularon así: los 400 cuadros tardaron unos 20 minutos, con las dos escenas corriendo al mismo tiempo. En Windows, el script se corre desde Git Bash con `PYTHONUTF8=1`.
 
 ## Qué hace cada carpeta
 - `fachada/`: la tienda, las ventanas, el perfume y "Gracias". Sus renders ya vienen en `fin/`. También usa las imágenes del perfume que están en `../calendario/ola`, `../perilla` y `../atomizador.png`, así que no hay que borrarlas.
