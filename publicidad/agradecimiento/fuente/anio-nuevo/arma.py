@@ -165,10 +165,10 @@ def cuadro(k, ruta):
     b = G.B(k); S = S*(1-suave((b-43.35)/.62)*0); return np.clip(S*255+.5, 0, 255).astype(np.uint8)[..., ::-1]
 def _uno(a): return cuadro(*a).tobytes()
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('ruta'); p.add_argument('--mp4'); p.add_argument('--png'); p.add_argument('--k', default=f'0-{G.N-1}'); p.add_argument('--proc', type=int, default=4); p.add_argument('--crf', default='15'); a = p.parse_args(); ks = []
-    for t in a.k.split(','): ks += list(range(int(t.split('-')[0]), int(t.split('-')[1])+1)) if '-' in t else [int(t)]
+    p = argparse.ArgumentParser(); p.add_argument('ruta'); p.add_argument('--mp4'); p.add_argument('--png'); p.add_argument('--k', default=f'0-{G.N-1}'); p.add_argument('--proc', type=int, default=4); p.add_argument('--crf', default='15'); p.add_argument('--fps', default=str(G.FPS)); a = p.parse_args(); ks = []
+    for t in a.k.split(','): v, s = (t.split(':')+['1'])[:2]; ks += list(range(int(v.split('-')[0]), int(v.split('-')[1])+1, int(s))) if '-' in v else [int(v)]
     if a.png: [cv2.imwrite(a.png % k, cuadro(k, a.ruta)) for k in ks]; sys.exit()
-    import multiprocessing as mp; ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(G.FPS), '-i', '-', '-an', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', a.crf, '-x264-params', 'aq-mode=3:aq-strength=0.9', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', a.mp4], stdin=subprocess.PIPE)
+    import multiprocessing as mp; ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', a.fps, '-i', '-', '-an', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', a.crf, '-x264-params', 'aq-mode=3:aq-strength=0.9', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', a.mp4], stdin=subprocess.PIPE)
     with mp.get_context('spawn').Pool(a.proc) as q:
         for i, d in enumerate(q.imap(_uno, [(k, a.ruta) for k in ks], 2)):
             ff.stdin.write(d)
