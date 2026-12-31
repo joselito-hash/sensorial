@@ -63,8 +63,8 @@ def f_gota(e):
     p = lambda R, z0, z1, m, nom: torno([(R*math.sin(PI*t)**.92*(1-.30*t), z0+(z1-z0)*(1-math.cos(PI*t))/2) for t in np.linspace(0, 1, 34)], m, seg=72, padre=e, name=nom); p(.49, -.46, .44, cristal, 'gota'); p(.285, -.29, .20, licor('licor_gota', (0, 0, -.03)), 'licor')
     estrella4(.052, NUCLEO, e, G.ESTRELLA['gota']); anillo(.385, .092, .07, cristal, e); anillo(.425, .110, .05, oro, e); torno([(0, .475), (.075, .475), (.088, .50), (.105, .60), (.085, .70), (.038, .81), (.010, .875), (0, .885)], oro_liso, seg=48, padre=e)
 def f_gema(e):
-    f = lambda P, m, nom, s=8: torno(P, m, seg=s, suave=s > 8, padre=e, rot=(0, 0, PI/8), name=nom); f([(0, -.44), (.27, -.44), (.445, -.20), (.445, .08), (.20, .36), (0, .36)], cristal, 'gema'); f([(0, -.29), (.15, -.29), (.265, -.145), (.265, .02), (.11, .19), (0, .19)], licor('licor_gema', (0, 0, -.08)), 'licor', 56)
-    estrella4(.052, NUCLEO, e, G.ESTRELLA['gema']); anillo(.35, .100, .05, cristal, e); anillo(.385, .122, .05, oro, e); torno([(0, .44), (.105, .44), (.150, .52), (.150, .60), (.085, .70), (0, .70)], laca, seg=8, suave=False, padre=e)
+    f = lambda P, m, nom, s=8: torno(P, m, seg=s, suave=s > 8, padre=e, rot=(0, 0, PI/8), name=nom); f([(0, -.44), (.27, -.44), (.445, -.20), (.445, .08), (.20, .36), (0, .36)], cristal, 'gema'); f([(0, -.29), (.15, -.29), (.265, -.145), (.265, .02), (.11, .19), (0, .19)], licor('licor_gema', (0, 0, -.08), r1=.115, a=4.2, b=.045), 'licor', 56)
+    anillo(.35, .100, .05, cristal, e); anillo(.385, .122, .05, oro, e); torno([(0, .44), (.105, .44), (.150, .52), (.150, .60), (.085, .70), (0, .70)], laca, seg=8, suave=False, padre=e)
 MODELOS = {}
 for t, f in (('luna', f_luna), ('alto', f_alto), ('gota', f_gota), ('gema', f_gema)): e = vacio((0, 0, -500), name=t); f(e); MODELOS[t] = e
 def todos(o): return [o]+[x for h in o.children for x in todos(h)]

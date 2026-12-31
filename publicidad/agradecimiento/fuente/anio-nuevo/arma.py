@@ -105,7 +105,7 @@ def fuegos(L, M, V, k):
     b = G.B(k); A = np.zeros((H, W, 3), f32); hay = False
     for P, C in G.fuego(k, 26, .021):
         hay = True; n, m, _ = P.shape; x, y, z = G.proyecta(P.reshape(-1, 3), k); x, y = x.reshape(n, m), y.reshape(n, m); d = np.hypot(np.diff(x), np.diff(y)); s = int(min(24, max(1, np.ceil(np.percentile(d, 98)/1.2)))); t = (np.arange(s)+.5)/s
-        X = x[:, :-1, None]*(1-t)+x[:, 1:, None]*t; Y = y[:, :-1, None]*(1-t)+y[:, 1:, None]*t; Q = C[:, :-1, None]*(1-t)[None, None, :, None]+C[:, 1:, None]*t[None, None, :, None]; salpica(A, X, Y, (Q*(np.maximum(d, .10)/s)[:, :, None, None]*2.1).reshape(-1, 3)); salpica(A, x[:, 0], y[:, 0], C[:, 0]*8)
+        X = x[:, :-1, None]*(1-t)+x[:, 1:, None]*t; Y = y[:, :-1, None]*(1-t)+y[:, 1:, None]*t; Q = C[:, :-1, None]*(1-t)[None, None, :, None]+C[:, 1:, None]*t[None, None, :, None]; salpica(A, X, Y, (Q*(np.maximum(d, .10)/s)[:, :, None, None]*3.3).reshape(-1, 3)); salpica(A, x[:, 0], y[:, 0], C[:, 0]*15)
     for P, q in G.cohete(k): hay = True; x, y, z = G.proyecta(P, k); linea(A, x, y, CALIDA*q[:, None], 1.9); salpica(A, x[-1:], y[-1:], color('#fff0cf')*14*q[-1])
     if hay: A = desenfoca(A, max(.6, .35*G.desenfoque(126, k))); L += A*(1-M[..., None])*V[..., None]
     for c in G.COHETES:

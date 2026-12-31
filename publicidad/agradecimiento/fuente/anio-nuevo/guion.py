@@ -18,10 +18,10 @@ def color(h):
 # ---------- cámara: una sola toma ----------
 LENTE, FSTOP = 42.0, .62; F = W*LENTE/24                        # F: distancia focal en pixeles
 #      negra    x     y     z   arriba giro  foco
-CAM = [(-1.0,  .00, -3.6,  .50, 13.5, -.7, 300),
-       ( 0.0,  .00, -3.4,  .50, 13.5, -.6, 300),
-       ( 4.0,  .03, -2.4,  .50, 13.5, -.3, 300),
-       ( 6.0,  .05, -1.8,  .50, 13.5, -.1, 6.8),
+CAM = [(-1.0, -.02, -2.5,  .50, 13.5, -.5, 7.5),
+       ( 0.0,  .00, -2.3,  .50, 13.5, -.4, 7.3),
+       ( 4.0,  .03, -1.8,  .50, 13.5, -.2, 6.8),
+       ( 6.0,  .05, -1.5,  .50, 13.5, -.1, 6.5),
        (12.0,  .08,  0.0,  .52, 13.5,  .2, 5.0),
        (18.0, -.22, -2.9,  .92, 13.1,  .3, 8.2),
        (24.0, -.05, -3.7, 2.10, 12.8, -.2, 9.6),
@@ -118,7 +118,7 @@ def fuego(k, pasos, paso):
         v = np.clip(T[None]/(dura*c['vida'][:, None]), 0, 1); vivo = np.clip((1-np.clip(s/(dura*c['vida']), 0, 1))*7, 0, 1)[:, None]; az = np.modf(np.abs(np.sin((np.arange(n)[:, None]+1)*12.9898+J[None]*78.233)*43758.5453))[0]                     # el azar queda fijo en el aire
         Q = (1-v)**1.15*(1+3.0*np.exp(-9*T))[None]*np.exp(-edad*apaga)[None]*(.30+1.5*az**2.2)*(np.concatenate([[1], (j >= 0)*1.]))[None]*(.25+.75*vivo)*(.55+.9*c['azar'][:, None]); Q[:, 0] = 1.25*(1-v[:, 0])**1.2*vivo[:, 0]
         if c['tipo'] == 'esfera': Q[:, 0] *= np.where(s/(dura*c['vida']) > .45, .25+1.9*(np.sin(k*2.9+c['azar']*60) > .2), 1)                                                              # al final chisporrotean
-        cal = np.clip(1.0-1.15*v-.30*edad[None], 0, 1)[..., None]; O.append((P, (cal*color('#ffd488')+(1-cal)*color('#ff8c26'))*Q[..., None]))
+        cal = np.clip(1.0-1.15*v-.30*edad[None], 0, 1)[..., None]; O.append((P, (cal*color('#ffc566')+(1-cal)*color('#ff9630'))*Q[..., None]))
     return O
 def cohete(k):
     """Los que van subiendo: cabeza y estela."""
