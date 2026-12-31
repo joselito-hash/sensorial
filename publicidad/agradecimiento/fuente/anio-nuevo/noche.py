@@ -19,13 +19,13 @@ def mate(nt, op, *v): return nodo(nt, 'ShaderNodeMath', v, operation=op).outputs
 rgba = lambda c, f=1.0: tuple(float(x)*f for x in c)+(1.,)
 
 # ---------- materiales ----------
-cristal = marca(mat('cristal', (.975, .988, 1, 1), 0.0, trans=1.0, ior=1.46)); oro = marca(mat('oro', (1.0, .70, .34, 1), .17, metal=1)); oro_liso = marca(mat('oro_liso', (1.0, .74, .40, 1), .07, metal=1)); laca = marca(mat('laca_noche', (.010, .020, .055, 1), .10, coat=1.0))
-def licor(name, foco, r1=.105, claro='#ffc866', hondo='#e2640a', a=2.1, b=.060):
+cristal = marca(mat('cristal', (.975, .988, 1, 1), 0.0, trans=1.0, ior=1.46)); oro = marca(mat('oro', (1.0, .70, .34, 1), .17, metal=1)); oro_liso = marca(mat('oro_liso', (1.0, .74, .40, 1), .19, metal=1)); laca = marca(mat('laca_noche', (.010, .020, .055, 1), .10, coat=1.0))
+def licor(name, foco, r1=.100, claro='#ffd27a', hondo='#ea8a1c', a=2.3, b=.050):
     """Perfume dorado que brilla desde la estrella. Cuánto brilla lo dice el color del objeto (canal rojo), así cada frasco se prende por separado."""
     m = mat(name, (1.0, .72, .34, 1), 0.0, trans=1.0, ior=1.36); nt = m.node_tree; p = nt.nodes['Principled BSDF']; tc = nodo(nt, 'ShaderNodeTexCoord'); d = nodo(nt, 'ShaderNodeVectorMath', {0: tc.outputs['Object'], 1: foco}, operation='SUBTRACT')
     l = nodo(nt, 'ShaderNodeVectorMath', {0: d.outputs[0]}, operation='LENGTH').outputs['Value']; f = mate(nt, 'EXPONENT', mate(nt, 'DIVIDE', l, -r1)); inf = nodo(nt, 'ShaderNodeObjectInfo'); q = nodo(nt, 'ShaderNodeSeparateColor', [inf.outputs['Color']]).outputs[0]
     onda = nodo(nt, 'ShaderNodeTexNoise', {'Vector': tc.outputs['Object'], 'Scale': 5.5, 'Detail': 2.0, 'Distortion': 1.4}, noise_dimensions='4D'); onda.name = 'onda'; w = mate(nt, 'ADD', .45, mate(nt, 'MULTIPLY', onda.outputs[0], 1.1))
-    x = nodo(nt, 'ShaderNodeMix', data_type='RGBA'); nt.links.new(mate(nt, 'MINIMUM', 1.0, mate(nt, 'MULTIPLY', f, 1.5)), x.inputs[0]); x.inputs[6].default_value = rgba(color(hondo)); x.inputs[7].default_value = rgba(color(claro))
+    x = nodo(nt, 'ShaderNodeMix', data_type='RGBA'); nt.links.new(mate(nt, 'MINIMUM', 1.0, mate(nt, 'MULTIPLY', f, 2.6)), x.inputs[0]); x.inputs[6].default_value = rgba(color(hondo)); x.inputs[7].default_value = rgba(color(claro))
     e = nodo(nt, 'ShaderNodeEmission', {0: x.outputs[2], 1: mate(nt, 'MULTIPLY', mate(nt, 'MULTIPLY', q, w), mate(nt, 'ADD', b, mate(nt, 'MULTIPLY', f, a)))}); s = nodo(nt, 'ShaderNodeAddShader', [p.outputs[0], e.outputs[0]]); nt.links.new(s.outputs[0], nt.nodes['Material Output'].inputs['Surface']); return marca(m)
 def nucleo():
     m = bpy.data.materials.new('nucleo'); m.use_nodes = True; nt = m.node_tree; inf = nodo(nt, 'ShaderNodeObjectInfo'); q = nodo(nt, 'ShaderNodeSeparateColor', [inf.outputs['Color']]).outputs[0]
@@ -55,7 +55,7 @@ def f_luna(e):
         ro = d*math.cos(q-al)+math.sqrt(b*b-(d*math.sin(q-al))**2); w = max(.002, (a-ro)/2); m = (a+ro)/2; g = .078*min(1, w/.05)**.7
         for u in np.linspace(0, TAU, s, endpoint=False): x = m+w*math.copysign(abs(math.cos(u))**.8, math.cos(u)); V.append((x*math.cos(q), g*math.copysign(abs(math.sin(u))**.8, math.sin(u)), x*math.sin(q)))
     C = [(i*s+k, i*s+(k+1) % s, (i+1)*s+(k+1) % s, (i+1)*s+k) for i in range(n-1) for k in range(s)]+[tuple(range(s))[::-1], tuple(range((n-1)*s, n*s))]
-    l = objeto('luna', V, C, licor('licor_luna', (.09, -.05, .085), r1=.165, a=2.3, b=.24), True, e); bm = bmesh.new(); bm.from_mesh(l.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(l.data); bm.free()
+    l = objeto('luna', V, C, licor('licor_luna', (.09, -.05, .085), r1=.145, a=4.4, b=.13), True, e); bm = bmesh.new(); bm.from_mesh(l.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(l.data); bm.free()
     estrella4(.075, NUCLEO, e, G.ESTRELLA['luna']); anillo(.455, .085, .06, cristal, e); anillo(.475, .118, .055, oro, e); redondo(.128, .655, oro_liso, e)
 def f_alto(e):
     prisma(.50, .29, -.45, .37, cristal, e, .055); suaviza(prisma(.355, .165, -.30, .285, licor('licor_alto', (0, 0, -.02)), e, .04)); estrella4(.052, NUCLEO, e, G.ESTRELLA['alto']); anillo(.355, .095, .05, cristal, e); anillo(.385, .112, .05, oro, e); suaviza(prisma(.27, .205, .44, .70, laca, e, .022)); prisma(.276, .211, .455, .478, oro, e, .004, 2)
@@ -63,7 +63,7 @@ def f_gota(e):
     p = lambda R, z0, z1, m, nom: torno([(R*math.sin(PI*t)**.92*(1-.30*t), z0+(z1-z0)*(1-math.cos(PI*t))/2) for t in np.linspace(0, 1, 34)], m, seg=72, padre=e, name=nom); p(.49, -.46, .44, cristal, 'gota'); p(.285, -.29, .20, licor('licor_gota', (0, 0, -.03)), 'licor')
     estrella4(.052, NUCLEO, e, G.ESTRELLA['gota']); anillo(.385, .092, .07, cristal, e); anillo(.425, .110, .05, oro, e); torno([(0, .475), (.075, .475), (.088, .50), (.105, .60), (.085, .70), (.038, .81), (.010, .875), (0, .885)], oro_liso, seg=48, padre=e)
 def f_gema(e):
-    f = lambda P, m, nom: torno(P, m, seg=8, suave=False, padre=e, rot=(0, 0, PI/8), name=nom); f([(0, -.44), (.27, -.44), (.445, -.20), (.445, .08), (.20, .36), (0, .36)], cristal, 'gema'); f([(0, -.29), (.15, -.29), (.265, -.145), (.265, .02), (.11, .19), (0, .19)], licor('licor_gema', (0, 0, -.08)), 'licor')
+    f = lambda P, m, nom, s=8: torno(P, m, seg=s, suave=s > 8, padre=e, rot=(0, 0, PI/8), name=nom); f([(0, -.44), (.27, -.44), (.445, -.20), (.445, .08), (.20, .36), (0, .36)], cristal, 'gema'); f([(0, -.29), (.15, -.29), (.265, -.145), (.265, .02), (.11, .19), (0, .19)], licor('licor_gema', (0, 0, -.08)), 'licor', 56)
     estrella4(.052, NUCLEO, e, G.ESTRELLA['gema']); anillo(.35, .100, .05, cristal, e); anillo(.385, .122, .05, oro, e); torno([(0, .44), (.105, .44), (.150, .52), (.150, .60), (.085, .70), (0, .70)], laca, seg=8, suave=False, padre=e)
 MODELOS = {}
 for t, f in (('luna', f_luna), ('alto', f_alto), ('gota', f_gota), ('gema', f_gema)): e = vacio((0, 0, -500), name=t); f(e); MODELOS[t] = e
@@ -119,6 +119,7 @@ def pinta_chispas(k):
 
 # ---------- luz de luna, cámara y cuadros ----------
 area((-7, 9, 9), (0, 5.5, .8), 7, 3.2, 300, (.62, .76, 1.0)); area((8, 13, 6), (0, 6, .8), 3, 5, 150, (.60, .74, 1.0)); area((-2, -9, 5), (0, 6, .8), 9, 5, 150, (.86, .90, 1.0))
+area((0, -9, 8), (0, 6, .4), 13, 7, 150, (1.0, .90, .74)); area((-11, 2, 4), (0, 6, .8), 3, 7, 60, (1.0, .84, .62))
 CAM = Camara(G.LENTE, G.FSTOP); CAM.o.rotation_mode = 'QUATERNION'; CAM.c.clip_end = 6000; CAM.c.clip_start = .05
 def antes(k):
     c, r, u, f, s = G.camara(k); t = k/G.FPS; CAM.o.matrix_world = Matrix(np.vstack([np.column_stack([r, u, -f, c]), [0, 0, 0, 1]]).tolist()); CAM.c.dof.focus_distance = s

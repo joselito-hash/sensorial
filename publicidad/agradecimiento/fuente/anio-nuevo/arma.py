@@ -54,7 +54,7 @@ def hilos(L, k):
     if f < .01: return
     x = np.linspace(-20, W+20, 700); u = (x+20)/(W+40); orilla = np.sin(np.pi*np.clip(u, 0, 1))**.75
     for h in HILO:
-        y = h['y']+h['a']*np.sin(TAU*(h['f']*u-h['v']*b*.5)+h['p'])+38*(2*u-1)**2-14*np.sin(TAU*(1.7*u+h['v']*b*.35)+2*h['p']); onda = .45+.55*(.5+.5*np.sin(TAU*(u*1.3-b*.17)+h['p']*3))**2; linea(L, x, y, CALIDA*(orilla*onda)[:, None], .55*h['w']*f)
+        y = h['y']+h['a']*np.sin(TAU*(h['f']*u-h['v']*b*.5)+h['p'])+38*(2*u-1)**2-14*np.sin(TAU*(1.7*u+h['v']*b*.35)+2*h['p']); onda = .45+.55*(.5+.5*np.sin(TAU*(u*1.3-b*.17)+h['p']*3))**2+2.0*np.exp(-((u-((b*.25+.62-.05*h['p']) % 1.5-.2))/.085)**2); linea(L, x, y, CALIDA*(orilla*onda)[:, None], .55*h['w']*f)
     for a in POLVO:
         h = HILO[int(a[0]*3)]; u = (a[1]+b*(.018+.03*a[2])) % 1; y = h['y']+h['a']*np.sin(TAU*(h['f']*u-h['v']*b*.5)+h['p'])+38*(2*u-1)**2-14*np.sin(TAU*(1.7*u+h['v']*b*.35)+2*h['p'])+(a[3]-.5)*46*(.3+a[4]); q = np.sin(np.pi*u)*(.5+.5*np.sin(TAU*(b*(.3+a[2])+a[4]*7)))**2; salpica(L, [u*(W+40)-20], [y], CALIDA*q*f*2.2)
 def lento(L, k):
@@ -105,12 +105,12 @@ def fuegos(L, M, V, k):
     b = G.B(k); A = np.zeros((H, W, 3), f32); hay = False
     for P, C in G.fuego(k, 26, .021):
         hay = True; n, m, _ = P.shape; x, y, z = G.proyecta(P.reshape(-1, 3), k); x, y = x.reshape(n, m), y.reshape(n, m); d = np.hypot(np.diff(x), np.diff(y)); s = int(min(24, max(1, np.ceil(np.percentile(d, 98)/1.2)))); t = (np.arange(s)+.5)/s
-        X = x[:, :-1, None]*(1-t)+x[:, 1:, None]*t; Y = y[:, :-1, None]*(1-t)+y[:, 1:, None]*t; Q = C[:, :-1, None]*(1-t)[None, None, :, None]+C[:, 1:, None]*t[None, None, :, None]; salpica(A, X, Y, (Q*(np.maximum(d, .10)/s)[:, :, None, None]*2.7).reshape(-1, 3)); salpica(A, x[:, 0], y[:, 0], C[:, 0]*8)
+        X = x[:, :-1, None]*(1-t)+x[:, 1:, None]*t; Y = y[:, :-1, None]*(1-t)+y[:, 1:, None]*t; Q = C[:, :-1, None]*(1-t)[None, None, :, None]+C[:, 1:, None]*t[None, None, :, None]; salpica(A, X, Y, (Q*(np.maximum(d, .10)/s)[:, :, None, None]*2.1).reshape(-1, 3)); salpica(A, x[:, 0], y[:, 0], C[:, 0]*8)
     for P, q in G.cohete(k): hay = True; x, y, z = G.proyecta(P, k); linea(A, x, y, CALIDA*q[:, None], 1.9); salpica(A, x[-1:], y[-1:], color('#fff0cf')*14*q[-1])
     if hay: A = desenfoca(A, max(.6, .35*G.desenfoque(126, k))); L += A*(1-M[..., None])*V[..., None]
     for c in G.COHETES:
         s = (b-c['b'])*G.NEGRA
-        if 0 <= s < 2.6: x, y, _ = G.proyecta(c['p'][None], k); Y, X = np.mgrid[4:H:8, 4:W:8].astype(f32); g = np.exp(-((X-x[0])**2+(Y-y[0])**2)/(2*(c['R']*16)**2))*(np.exp(-3.4*s)*.045+np.exp(-1.1*s)*.008)*c['R']/17+np.exp(-((X-x[0])**2+(Y-y[0])**2)/(2*46**2))*np.exp(-13*s)*1.6; L += cv2.resize(g, (W, H), interpolation=cv2.INTER_LINEAR)[..., None]*color('#ffb055').astype(f32)*(1-.7*M[..., None])
+        if 0 <= s < 2.6: x, y, _ = G.proyecta(c['p'][None], k); Y, X = np.mgrid[4:H:8, 4:W:8].astype(f32); g = np.exp(-((X-x[0])**2+(Y-y[0])**2)/(2*(c['R']*16)**2))*(np.exp(-3.4*s)*.030+np.exp(-1.1*s)*.006)*c['R']/17+np.exp(-((X-x[0])**2+(Y-y[0])**2)/(2*36**2))*np.exp(-13*s)*.9; L += cv2.resize(g, (W, H), interpolation=cv2.INTER_LINEAR)[..., None]*color('#ffb055').astype(f32)*(1-.7*M[..., None])
 def renglon(o, b):
     """Cuánto se ve de cada letra: se escribe de izquierda a derecha y se deshace en polvo."""
     dura = .80+.30*o['w']/W; u = (b-o['entra'])/dura; s = (b-(o['sale']-.62))/.62
@@ -134,8 +134,8 @@ def firma(k):
     """El logo: chico bajo las frases y grande al final."""
     b = G.B(k); O = []
     a = suave((b+.9)/1.0)*(1-suave((b-31.0)/.7))
-    if a > 0: O.append((262, 984, a*.94, None))
-    if b > 35.55: O.append((612+10*suave((b-36)/8), 1140, 1.0, (b-35.6)/1.9))
+    if a > 0: O.append((256, 978, a*.94, None))
+    if b > 35.55: O.append((590+10*suave((b-36)/8), 1128, 1.0, (b-35.6)/1.9))
     A = np.zeros((H, W), f32); E = np.zeros((H, W), f32)
     for w, y, a, u in O:
         h = w*439/827; x0, y0 = W/2-w/2*1.0-0, y-h/2; s = w/LOGO.shape[1]; q = cv2.warpAffine(cv2.GaussianBlur(LOGO, (0, 0), .36/s), np.array([[s, 0, x0+(413.5-401)*w/827], [0, s, y0]], f32), (W, H), flags=cv2.INTER_LINEAR)
@@ -147,13 +147,16 @@ def srgb(a): return np.where(a <= .0031308, a*12.92, 1.055*np.maximum(a, 1e-9)**
 def brillo(L):
     """El resplandor suave que deja la luz en el lente."""
     m = np.minimum(L, 14); c = cv2.resize(m, (W//4, H//4), interpolation=cv2.INTER_AREA); d = cv2.resize(c, (W//16, H//16), interpolation=cv2.INTER_AREA); g = cv2.GaussianBlur(c, (0, 0), 1.6)*.055+cv2.GaussianBlur(c, (0, 0), 5.5)*.032; g = g+cv2.resize(cv2.GaussianBlur(d, (0, 0), 5.0), (W//4, H//4), interpolation=cv2.INTER_CUBIC)*.022; return L+cv2.resize(g, (W, H), interpolation=cv2.INTER_CUBIC)
+def guiado(g, m, r=4, e=6e-5):
+    """Limpia el grano de la máscara siguiendo los bordes de la imagen (filtro guiado)."""
+    q = lambda a: cv2.blur(a, (2*r+1, 2*r+1)); mg, mm = q(g), q(m); a = (q(g*m)-mg*mm)/(q(g*g)-mg*mg+e); return np.clip(q(a)*g+q(mm-a*mg), 0, 1)
 VI = None
 def cuadro(k, ruta):
     global VI
     with OpenEXR.File(ruta % k) as f: o = {n: np.asarray(c.pixels) for p in f.parts for n, c in p.channels.items()}
     L = next(v for n, v in o.items() if n.endswith('Combined'))[..., :3].astype(f32); M = next(v for n, v in o.items() if 'mascara' in n).astype(f32)
     if L.shape[:2] != (H, W): L, M = cv2.resize(L, (W, H), interpolation=cv2.INTER_CUBIC), cv2.resize(M, (W, H), interpolation=cv2.INTER_CUBIC)
-    L, M = np.maximum(L, 0).copy(), np.clip(M, 0, 1); A, C, E, P = letras(k); F, EF = firma(k); T = np.maximum(A, F); velo = cv2.resize(cv2.GaussianBlur(cv2.resize(T, (W//4, H//4), interpolation=cv2.INTER_AREA), (0, 0), 9), (W, H), interpolation=cv2.INTER_LINEAR); velo = np.clip(velo*1.9, 0, 1)
+    L = np.maximum(L, 0).copy(); g = tono(L).mean(-1); M = guiado(g, np.clip(M, 0, 1)); A, C, E, P = letras(k); F, EF = firma(k); T = np.maximum(A, F); velo = cv2.resize(cv2.GaussianBlur(cv2.resize(T, (W//4, H//4), interpolation=cv2.INTER_AREA), (0, 0), 9), (W, H), interpolation=cv2.INTER_LINEAR); velo = np.clip(velo*1.9, 0, 1)
     cielo(L, M, k); hilos(L, k); lento(L, k); sube(L, k); brincos(L, M, k); fuegos(L, M, 1-.72*velo, k); L *= (1-.34*velo)[..., None]; la_estrella(L, k); X = np.zeros((H, W, 3), f32)
     for x, y, c in P: salpica(X, x, y, c)
     L += cv2.GaussianBlur(X, (0, 0), .7)*1.5; L += (E+EF)[..., None]*color('#ffdf9c').astype(f32)*3.4; D = tono(brillo(L))

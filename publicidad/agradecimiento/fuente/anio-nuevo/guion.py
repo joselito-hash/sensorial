@@ -18,16 +18,16 @@ def color(h):
 # ---------- cámara: una sola toma ----------
 LENTE, FSTOP = 42.0, .62; F = W*LENTE/24                        # F: distancia focal en pixeles
 #      negra    x     y     z   arriba giro  foco
-CAM = [(-1.0,  .00, -3.6,  .50, 12.6, -.7, 300),
-       ( 0.0,  .00, -3.4,  .50, 12.6, -.6, 300),
-       ( 4.0,  .03, -2.4,  .50, 12.6, -.3, 300),
-       ( 6.0,  .05, -1.8,  .50, 12.6, -.1, 6.8),
-       (12.0,  .08,  0.3,  .52, 12.6,  .2, 4.7),
-       (18.0, -.22, -2.9,  .92, 12.6,  .3, 8.2),
-       (24.0, -.05, -3.7, 2.10, 12.5, -.2, 9.6),
-       (32.0,  .10, -4.6, 2.75, 13.2,  .0, 11.5),
-       (36.0,  .08, -5.0, 3.55, 14.0,  .1, 14.),
-       (45.0,  .00, -5.9, 3.85, 14.2,  .0, 16.)]
+CAM = [(-1.0,  .00, -3.6,  .50, 13.5, -.7, 300),
+       ( 0.0,  .00, -3.4,  .50, 13.5, -.6, 300),
+       ( 4.0,  .03, -2.4,  .50, 13.5, -.3, 300),
+       ( 6.0,  .05, -1.8,  .50, 13.5, -.1, 6.8),
+       (12.0,  .08,  0.0,  .52, 13.5,  .2, 5.0),
+       (18.0, -.22, -2.9,  .92, 13.1,  .3, 8.2),
+       (24.0, -.05, -3.7, 2.10, 12.8, -.2, 9.6),
+       (32.0,  .10, -4.6, 2.75, 13.6,  .0, 11.5),
+       (36.0,  .08, -5.0, 3.55, 14.7,  .1, 14.),
+       (45.0,  .00, -5.9, 3.85, 14.9,  .0, 16.)]
 _c = np.array(CAM); _k = np.arange(-30, N+30); _b = np.clip(B(_k), _c[0, 0], _c[-1, 0])
 _v = np.stack([gaussian_filter1d(PchipInterpolator(_c[:, 0], (1/_c[:, j] if j == 6 else _c[:, j]))(_b), 5 if j == 6 else 11, mode='nearest') for j in range(1, 7)], 1); _v[:, 5] = 1/_v[:, 5]
 def camara(k):
@@ -55,7 +55,7 @@ _F = [('luna',  .00,  5.0, 1262, 1.00,  6.0, -1),
 _r = np.random.default_rng(27)
 for _i in range(21):                                                                               # los de atrás, que se van volviendo puntos de luz
     _y = 21+58*((_i+.5)/21)**1.25; _F.append((['gota', 'gema', 'alto', 'luna'][_i % 4], float((((_i*.618+.13) % 1)*2-1)*.235*(_y+7)), float(_y+_r.uniform(-1, 1)), float(_r.uniform(1190, 1400)), .95, 17.0+(_i % 6)/6, 8+(_i % 5)))
-FRASCOS = [dict(tipo=t, x=x, y=y, esc=e, enciende=n, de=p, fase=float(_r.uniform(0, TAU)), giro=float(_r.uniform(-.5, .5)) if j else -.16, z0=float(_r.uniform(.60, .74)) if j else .66) for j, (t, x, y, py, e, n, p) in enumerate(_F)]
+FRASCOS = [dict(tipo=t, x=x, y=y, esc=e, enciende=n, de=p, fase=float(_r.uniform(0, TAU)), giro=float(_r.uniform(-.5, .5)) if j else -.16, z0=float(_r.uniform(.60, .74)) if j else .635) for j, (t, x, y, py, e, n, p) in enumerate(_F)]
 for _f, _d in zip(FRASCOS, _F):
     _p = desde_pantalla(540, _d[3], 1.0, K(27)); _c0 = camara(K(27))[0]; _u = _p-_c0; _f['zf'] = float(_c0[2]+_u[2]*(_f['y']-_c0[1])/_u[1]); _f['b0'] = 15.4+.10*max(0, _f['y']-5)**.6+(_f['fase']/TAU)*1.4; _f['b1'] = _f['b0']+11.5
 def frasco(j, k):
@@ -78,7 +78,7 @@ def cresta(i, th):
     """Altura del cerro i en el ángulo th (radianes desde el centro)."""
     c = CERROS[i]; s = 11+7*i; g = np.zeros_like(np.asarray(th, float))
     forma = [lambda t: .30+.75*np.exp(-((t+.30)/.10)**2)+.95*np.exp(-((t-.33)/.12)**2), lambda t: .26+.95*np.exp(-((t+.20)/.10)**2)+.55*np.exp(-((t-.25)/.09)**2), lambda t: .40+.62*np.exp(-((t-.10)/.13)**2)+.30*np.exp(-((t+.31)/.09)**2)][i]
-    for m, a in ((1, .11), (2.3, .055), (5.1, .024), (11, .008), (23, .003)): g = g+a*np.sin(th*s*m*2.1+i*1.9+m*4.2)
+    for m, a in ((1, .11), (2.3, .055), (5.1, .011), (11, .005), (23, .003)): g = g+a*np.sin(th*s*m*2.1+i*1.9+m*4.2)
     return c['alto']*np.maximum(.05, forma(np.asarray(th, float))+g)
 def ciudad():
     """Las luces de la bahía: casas en los cerros, edificios en la costa y el alumbrado de la avenida. Posición, brillo, color, si parpadea."""
@@ -118,7 +118,7 @@ def fuego(k, pasos, paso):
         v = np.clip(T[None]/(dura*c['vida'][:, None]), 0, 1); vivo = np.clip((1-np.clip(s/(dura*c['vida']), 0, 1))*7, 0, 1)[:, None]; az = np.modf(np.abs(np.sin((np.arange(n)[:, None]+1)*12.9898+J[None]*78.233)*43758.5453))[0]                     # el azar queda fijo en el aire
         Q = (1-v)**1.15*(1+3.0*np.exp(-9*T))[None]*np.exp(-edad*apaga)[None]*(.30+1.5*az**2.2)*(np.concatenate([[1], (j >= 0)*1.]))[None]*(.25+.75*vivo)*(.55+.9*c['azar'][:, None]); Q[:, 0] = 1.25*(1-v[:, 0])**1.2*vivo[:, 0]
         if c['tipo'] == 'esfera': Q[:, 0] *= np.where(s/(dura*c['vida']) > .45, .25+1.9*(np.sin(k*2.9+c['azar']*60) > .2), 1)                                                              # al final chisporrotean
-        cal = np.clip(1.0-1.15*v-.30*edad[None], 0, 1)[..., None]; O.append((P, (cal*color('#ffdf9e')+(1-cal)*color('#ff9a34'))*Q[..., None]))
+        cal = np.clip(1.0-1.15*v-.30*edad[None], 0, 1)[..., None]; O.append((P, (cal*color('#ffd488')+(1-cal)*color('#ff8c26'))*Q[..., None]))
     return O
 def cohete(k):
     """Los que van subiendo: cabeza y estela."""
