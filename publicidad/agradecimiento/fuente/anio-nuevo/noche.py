@@ -104,7 +104,7 @@ OLAS = mar()
 NC = 7000
 def chispero():
     me = bpy.data.meshes.new('chispero'); v = np.zeros((NC*4, 3), np.float32); v[:, 2] = -900; me.from_pydata(v.tolist(), [], [(4*i, 4*i+1, 4*i+2, 4*i+3) for i in range(NC)]); me.color_attributes.new('luz', 'FLOAT_COLOR', 'POINT'); m = bpy.data.materials.new('chispero'); m.use_nodes = True; nt = m.node_tree; a = nodo(nt, 'ShaderNodeAttribute', attribute_name='luz')
-    e = nodo(nt, 'ShaderNodeEmission', {0: a.outputs['Color'], 1: 1.0}); nt.links.new(e.outputs[0], nt.nodes['Material Output'].inputs['Surface']); m.cycles.emission_sampling = 'NONE'; o = pone(me, m); o.visible_camera = o.visible_diffuse = o.visible_shadow = False; return o
+    e = nodo(nt, 'ShaderNodeEmission', {0: a.outputs['Color'], 1: 1.0}); nt.links.new(e.outputs[0], nt.nodes['Material Output'].inputs['Surface']); m.cycles.emission_sampling = 'NONE'; o = pone(me, m); o.visible_camera = o.visible_diffuse = o.visible_shadow = o.visible_transmission = False; return o
 CHISPAS = chispero()
 def pinta_chispas(k):
     c, r, u, f, _ = G.camara(k); P, C, S = [], [], []
@@ -114,7 +114,7 @@ def pinta_chispas(k):
     if b < 6: P.append(G.estrella(b)[None]); d = max(1.0, (P[-1][0]-c)@f); C.append(color('#ffdfa6')[None]*6); S.append(np.array([.0105*d]))
     if P: P, C, S = np.concatenate(P)[:NC], np.concatenate(C)[:NC], np.concatenate(S)[:NC]
     n = len(P); V = np.zeros((NC, 4, 3), np.float32); V[..., 2] = -900; L = np.zeros((NC, 4, 4), np.float32)
-    if n: V[:n] = P[:, None]+S[:, None, None]*np.stack([-r-u, r-u, r+u, u-r])[None]; L[:n, :, :3] = C[:, None]; L[:n, :, 3] = 1
+    if n: V[:n] = P[:, None]+S[:, None, None]*np.stack([-r, -u, r, u])[None]*1.25; L[:n, :, :3] = C[:, None]; L[:n, :, 3] = 1
     me = CHISPAS.data; me.vertices.foreach_set('co', V.ravel()); me.color_attributes['luz'].data.foreach_set('color', L.ravel()); me.update()
 
 # ---------- luz de luna, cámara y cuadros ----------
