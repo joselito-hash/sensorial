@@ -90,7 +90,7 @@ def brincos(L, M, k):
         if u < 1: estrella4(L, x[-1], y[-1], 5+9*q[-1], .9, .7); [salpica(L, x[-1:]+(a[1]-.5)*26*q[-1], y[-1:]+(a[2]-.5)*26*q[-1]+8*a[3], CALIDA*2.5*a[4]) for a in CHISPA[(j*7) % 400:(j*7) % 400+7]]
     if A is not None: L += cv2.GaussianBlur(A, (0, 0), 1.05)
 def sube(L, k):
-    """En "que 2027 les devuelva" la luz de los frascos sube como polvo hasta los hilos de arriba."""
+    """En "¿a qué va a oler tu 2027?" la luz de los frascos sube como polvo hasta los hilos de arriba."""
     b = G.B(k)
     if not 23.6 < b < 33: return
     O = {j: [float(v[0]) for v in G.proyecta(G.interior(j, k)[None], k)[:2]] for j in range(13)}
@@ -129,7 +129,7 @@ def letras(k):
         if r is None: continue
         a, l, u, s, fr = r; Y, X = slice(o['y0'], o['y0']+o['h']), slice(o['x0'], o['x0']+o['w']); sub = o['C']+0
         if o['oro']: xx = np.linspace(0, 1, o['w'], dtype=f32)[None, :, None]; br = np.exp(-(((b*.21+o['frase']*.37) % 1.9-.45-xx)/.10)**2); sub = sub+br*.42*(color('#fff6e0')-sub)
-        sub = np.broadcast_to(sub, a.shape+(3,))*(1-.0*l[..., None]); A[Y, X] = np.maximum(A[Y, X], a); C[Y, X] = np.where(a[..., None] > 0, sub, C[Y, X]); E[Y, X] += l
+        sub = np.broadcast_to(sub, a.shape+(3,)); A[Y, X] = np.maximum(A[Y, X], a); C[Y, X] = np.where(a[..., None] > 0, sub, C[Y, X]); E[Y, X] += l
         if 0 < u < 1.7: q = o['pa']; xr = (o['px']-o['x0'])/o['w']; n = xr/1.0; v = (u-n)*(.80+.30*o['w']/W)*G.NEGRA; j = (v > 0) & (v < .9) & (q[:, 0] < .16); P.append((o['px'][j]+(q[j, 1]-.35)*46*v[j], o['py'][j]+(q[j, 2]-.6)*26*v[j]+60*v[j]**2, CALIDA*((1-v[j]/.9)**1.5*2.6)[:, None]))
         F = np.array([v[0] for v in G.proyecta(G.interior(0, k)[None], k)[:2]]); p0 = np.stack([o['px'], o['py']], 1).astype(float); q = o['pa']; xr = (o['px']-o['x0'])/o['w']
         if o['frase'] == 0 and s > 0:                                                           # "Si 2026 cupiera en un frasco": las letras se meten al frasco con la estrella
@@ -173,7 +173,7 @@ def cuadro(k, ruta):
     L += cv2.GaussianBlur(X, (0, 0), .7)*1.5; L += (E+EF)[..., None]*color('#ffdf9c').astype(f32)*3.4; D = tono(brillo(L))
     if VI is None: y, x = np.mgrid[0:H, 0:W].astype(f32); VI = (1-.26*np.clip(np.hypot((x-W/2)/(W*.80), (y-H*.52)/(H*.66))-.55, 0, 1)**1.6)[..., None].astype(f32)
     D = D*VI; D = D*(1-A[..., None])+C*A[..., None]; D = D*(1-F[..., None])+(MARFIL*.97).astype(f32)*F[..., None]; D = np.clip(D+(E+EF)[..., None]*color('#fff1cf').astype(f32)*.5, 0, 1); S = srgb(D); r = np.random.default_rng(k); S = S+r.normal(0, .0062, (H, W, 1)).astype(f32)+r.uniform(-.5, .5, (H, W, 3)).astype(f32)/255
-    b = G.B(k); S = S*(1-suave((b-43.35)/.62)*0); return np.clip(S*255+.5, 0, 255).astype(np.uint8)[..., ::-1]
+    return np.clip(S*255+.5, 0, 255).astype(np.uint8)[..., ::-1]
 def _uno(a): return cuadro(*a).tobytes()
 if __name__ == '__main__':
     p = argparse.ArgumentParser(); p.add_argument('ruta'); p.add_argument('--mp4'); p.add_argument('--png'); p.add_argument('--k', default=f'0-{G.N-1}'); p.add_argument('--proc', type=int, default=4); p.add_argument('--crf', default='15'); p.add_argument('--fps', default=str(G.FPS)); a = p.parse_args(); ks = []
