@@ -34,7 +34,7 @@ def estrella4(L, x, y, r, b, largo=1.0):
 
 # ---------- cosas que no cambian ----------
 CIUDAD, ESTRELLAS = G.ciudad(), G.estrellas()
-_r = np.random.default_rng(3); HILO = [dict(y=(258, 276, 291)[i], a=(26, 31, 24)[i], f=(.62, .58, .66)[i], v=(.085, .070, .100)[i], p=(.4, .9, 1.9)[i], w=(1.0, .55, .38)[i]) for i in range(3)]; POLVO = _r.uniform(0, 1, (150, 5)); LENTO = _r.uniform(0, 1, (46, 6)); SUBE = _r.uniform(0, 1, (460, 6)); CHISPA = _r.uniform(0, 1, (520, 5))
+_r = np.random.default_rng(3); HILO = [dict(y=(258, 276, 291)[i], a=(26, 31, 24)[i], f=(.62, .58, .66)[i], v=(.085, .070, .100)[i], p=(.4, .9, 1.9)[i], w=(1.0, .55, .38)[i]) for i in range(3)]; POLVO = _r.uniform(0, 1, (150, 5)); LENTO = _r.uniform(0, 1, (46, 6)); SUBE = _r.uniform(0, 1, (760, 6)); CHISPA = _r.uniform(0, 1, (520, 5))
 LETRAS = json.load(open(os.path.join(AQUI, 'letras', 'letras.json'), encoding='utf-8'))
 def capa(o):
     a = cv2.imread(os.path.join(AQUI, 'letras', o['archivo']), -1)[..., 3].astype(f32)/255; A = np.zeros((H*2, W*2), f32); y0 = int(round((o['y']-130-o['tam']/2)*2)); A[y0:y0+a.shape[0]] = a[:H*2-y0]; A = cv2.resize(A, (W, H), interpolation=cv2.INTER_AREA); f = np.where(A.max(1) > 0)[0]; c = np.where(A.max(0) > 0)[0]
@@ -98,7 +98,7 @@ def sube(L, k):
     for a in SUBE:
         n = 23.8+5.6*a[0]; d = 3.0+1.6*a[1]; u = (b-n)/d
         if not 0 < u < 1: continue
-        x0, y0 = O[int(a[2]*13)]; x1, y1 = 40+1000*a[3], 230+110*a[4]; e = u**1.25; m = np.sin(np.pi*u); w = 46*(.4+a[5]); X = x0+(x1-x0)*suave(e)+w*m*np.sin(TAU*(u*1.6+a[5])); Y = y0+(y1-y0)*e+.35*w*m*np.cos(TAU*(u*1.6+a[5])); q = m**.6*(.55+.45*np.sin(TAU*(b*1.4+a[4]*5))); XX.append(X); YY.append(Y); QQ.append(q*7.5*(.35+a[1]**2*1.6))
+        x0, y0 = O[int(a[2]*13)]; x1, y1 = 40+1000*a[3], 230+110*a[4]; e = u**1.25; m = np.sin(np.pi*u); w = 46*(.4+a[5]); X = x0+(x1-x0)*suave(e)+w*m*np.sin(TAU*(u*1.6+a[5])); Y = y0+(y1-y0)*e+.35*w*m*np.cos(TAU*(u*1.6+a[5])); q = m**.6*(.55+.45*np.sin(TAU*(b*1.4+a[4]*5))); XX.append(X); YY.append(Y); QQ.append(q*9.5*(.35+a[1]**2*1.6)); XX.append(X); YY.append(Y+3.2); QQ.append(q*4.0*(.35+a[1]**2*1.6))
     if XX: A = np.zeros((H, W, 3), f32); salpica(A, XX, YY, CALIDA*np.array(QQ)[:, None]); L += cv2.GaussianBlur(A, (0, 0), .85)
 def fuegos(L, M, V, k):
     """Los fuegos artificiales, con su estela y el resplandor que dejan en el cielo. V baja su brillo detrás de las letras."""
@@ -111,6 +111,9 @@ def fuegos(L, M, V, k):
     for c in G.COHETES:
         s = (b-c['b'])*G.NEGRA
         if 0 <= s < 2.6: x, y, _ = G.proyecta(c['p'][None], k); Y, X = np.mgrid[4:H:8, 4:W:8].astype(f32); g = np.exp(-((X-x[0])**2+(Y-y[0])**2)/(2*(c['R']*16)**2))*(np.exp(-3.4*s)*.030+np.exp(-1.1*s)*.006)*c['R']/17+np.exp(-((X-x[0])**2+(Y-y[0])**2)/(2*36**2))*np.exp(-13*s)*.9; L += cv2.resize(g, (W, H), interpolation=cv2.INTER_LINEAR)[..., None]*color('#ffb055').astype(f32)*(1-.7*M[..., None])
+def camino(p, c, e, a, giro):
+    """Curva de p a c con un poco de remolino; e de 0 a 1."""
+    d = c-p; m = (p+c)/2+np.stack([-d[:, 1], d[:, 0]], 1)*((a-.5)*giro)[:, None]; e = e[:, None]; return p*(1-e)**2+2*m*e*(1-e)+c*e**2
 def renglon(o, b):
     """Cuánto se ve de cada letra: se escribe de izquierda a derecha y se deshace en polvo."""
     dura = .80+.30*o['w']/W; u = (b-o['entra'])/dura; s = (b-(o['sale']-.62))/.62
@@ -128,6 +131,14 @@ def letras(k):
         if o['oro']: xx = np.linspace(0, 1, o['w'], dtype=f32)[None, :, None]; br = np.exp(-(((b*.21+o['frase']*.37) % 1.9-.45-xx)/.10)**2); sub = sub+br*.42*(color('#fff6e0')-sub)
         sub = np.broadcast_to(sub, a.shape+(3,))*(1-.0*l[..., None]); A[Y, X] = np.maximum(A[Y, X], a); C[Y, X] = np.where(a[..., None] > 0, sub, C[Y, X]); E[Y, X] += l
         if 0 < u < 1.7: q = o['pa']; xr = (o['px']-o['x0'])/o['w']; n = xr/1.0; v = (u-n)*(.80+.30*o['w']/W)*G.NEGRA; j = (v > 0) & (v < .9) & (q[:, 0] < .16); P.append((o['px'][j]+(q[j, 1]-.35)*46*v[j], o['py'][j]+(q[j, 2]-.6)*26*v[j]+60*v[j]**2, CALIDA*((1-v[j]/.9)**1.5*2.6)[:, None]))
+        F = np.array([v[0] for v in G.proyecta(G.interior(0, k)[None], k)[:2]]); p0 = np.stack([o['px'], o['py']], 1).astype(float); q = o['pa']; xr = (o['px']-o['x0'])/o['w']
+        if o['frase'] == 0 and s > 0:                                                           # "Si 2026 cupiera en un frasco": las letras se meten al frasco con la estrella
+            v = (b-(o['sale']-.62+.62*(o['pr']/1.2+.45*xr)/1.45))/(.62+.42*q[:, 1]); j = (v > 0) & (v < 1)
+            for h in (0, .035, .07, .105): w_ = np.clip(v[j]-h, 0, 1); z = camino(p0[j], F, w_**2.1, q[j, 2], .62); P.append((z[:, 0], z[:, 1], CALIDA*((.55+.9*w_)*suave(v[j]/.06)*(1-h*6.5)*1.5)[:, None]))
+            continue
+        if o['frase'] == 1 and b < o['entra']+2.4:                                              # "olería a ti": el aroma sube del frasco y escribe
+            U = np.linspace(0, 1, 160); llega = o['entra']+(.80+.30*o['w']/W)*np.interp(xr+.05, (suave(U)*.35+U*.65)*1.16, U); sale = np.maximum(6.02+.25*q[:, 3], llega-.75-.5*q[:, 1]); v = (b-sale)/(llega-sale); j = (v > 0) & (v < 1.45)
+            for h in (0, .035, .07): w_ = np.clip(v[j]-h, 0, 1); z = camino(p0[j], F, (1-w_)**1.9, q[j, 2], .72); P.append((z[:, 0], z[:, 1], CALIDA*((1-suave((v[j]-1)/.45))*suave(v[j]/.10)*(1-h*8)*1.25)[:, None]))
         if s > 0: q = o['pa']; xr = (o['px']-o['x0'])/o['w']; t0 = (o['pr']/1.2+.45*xr)/1.45; v = (s-t0)*.62*G.NEGRA; j = (v > 0) & (v < 1.15); w_ = v[j]; P.append((o['px'][j]+(30+70*q[j, 1])*w_+16*np.sin(TAU*(w_*.9+q[j, 3])), o['py'][j]-(34+110*q[j, 2])*w_**1.25+10*np.cos(TAU*(w_*.8+q[j, 3])), CALIDA*((1-w_/1.15)**1.4*suave(w_/.08)*1.9)[:, None]))
     return A, C, E, P
 def firma(k):
