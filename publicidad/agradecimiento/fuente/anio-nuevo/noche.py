@@ -132,6 +132,7 @@ def antes(k):
         if m.name.startswith('licor'): m.node_tree.nodes['onda'].inputs['W'].default_value = t*.55
     pinta_chispas(k)
 if __name__ == '__main__':
+    if sys.platform == 'win32': import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)      # mientras calcula, le pide a Windows que no se duerma
     A = argumentos(); vl = scn.view_layers[0]; a = vl.aovs.add(); a.name = MASCARA; a.type = 'VALUE'; ks = []
     for t in A.k.split(','):
         if '-' in t: x, y = t.split('-'); y, p = y.split(':') if ':' in y else (y, 1); ks += list(range(int(x), int(y)+1, int(p)))

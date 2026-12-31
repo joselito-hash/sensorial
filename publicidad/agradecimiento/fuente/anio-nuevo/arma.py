@@ -176,6 +176,7 @@ def cuadro(k, ruta):
     return np.clip(S*255+.5, 0, 255).astype(np.uint8)[..., ::-1]
 def _uno(a): return cuadro(*a).tobytes()
 if __name__ == '__main__':
+    if sys.platform == 'win32': import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)      # mientras calcula, le pide a Windows que no se duerma
     p = argparse.ArgumentParser(); p.add_argument('ruta'); p.add_argument('--mp4'); p.add_argument('--png'); p.add_argument('--k', default=f'0-{G.N-1}'); p.add_argument('--proc', type=int, default=4); p.add_argument('--crf', default='15'); p.add_argument('--fps', default=str(G.FPS)); a = p.parse_args(); ks = []
     for t in a.k.split(','): v, s = (t.split(':')+['1'])[:2]; ks += list(range(int(v.split('-')[0]), int(v.split('-')[1])+1, int(s))) if '-' in v else [int(v)]
     if a.png: [cv2.imwrite(a.png % k, cuadro(k, a.ruta)) for k in ks]; sys.exit()
